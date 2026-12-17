@@ -1,0 +1,17 @@
+{
+  "name": "中华姓氏 · 男女汉字起名大转盘",
+  "short_name": "起名转盘",
+  "description": "1674个真实中文姓氏 + 3325个中文起名汉字（支持男名/女名/中性独立转盘）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#c83e37",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

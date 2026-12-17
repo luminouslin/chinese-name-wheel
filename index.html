@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="起名大转盘" />
+<meta name="theme-color" content="#f6f1e7" id="themeMeta" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<title>中华姓氏 · 男女汉字起名大转盘</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --bg-card: #fffdf8;
+    --bg-sub: #efe8da;
+    --ink: #1e293b;
+    --ink-muted: #64748b;
+    --accent: #c83e37;
+    --accent-hover: #a92e28;
+    --gold: #b88a44;
+    --gold-soft: rgba(184, 138, 68, 0.16);
+    --teal: #2a5c6a;
+    --teal-hover: #1f4752;
+    --male: #2563eb;
+    --male-soft: rgba(37, 99, 235, 0.13);
+    --female: #d9467a;
+    --female-soft: rgba(217, 70, 122, 0.13);
+    --border: rgba(30, 41, 59, 0.12);
+    --shadow: 0 10px 30px rgba(30, 41, 59, 0.08);
+    --radius: 18px;
+    --wheel-hub: #fffdf8;
+  }
+
+  [data-theme="dark"] {
+    --bg: #11151c;
+    --bg-card: #1a212d;
+    --bg-sub: #232c3b;
+    --ink: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --accent: #e0524b;
+    --accent-hover: #f0645d;
+    --gold: #d4a759;
+    --gold-soft: rgba(212, 167, 89, 0.16);
+    --teal: #3d8497;
+    --teal-hover: #4e9cb0;
+    --male: #60a5fa;
+    --male-soft: rgba(96, 165, 250, 0.18);
+    --female: #f472b6;
+    --female-soft: rgba(244, 114, 182, 0.18);
+    --border: rgba(241, 245, 249, 0.12);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --wheel-hub: #1a212d;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Serif SC", sans-serif;
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(184, 138, 68, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 14px 16px 56px;
+  }
+
+  /* 顶栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+
+  .brand-seal {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 19px;
+    box-shadow: 0 4px 12px rgba(200, 62, 55, 0.3);
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 { margin: 0; font-size: 18px; font-weight: 800; }
+  .brand-text p { margin: 2px 0 0; font-size: 12px; color: var(--ink-muted); }
+
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    user-select: none;
+    min-height: 38px;
+    touch-action: manipulation;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn:active { transform: scale(0.95); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(200, 62, 55, 0.26);
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: transparent; }
+
+  .btn-teal {
+    background: var(--teal);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(42, 92, 106, 0.24);
+  }
+  .btn-teal:hover { background: var(--teal-hover); border-color: transparent; }
+
+  .btn-male {
+    background: var(--male);
+    color: #fff;
+    border-color: transparent;
+  }
+  .btn-female {
+    background: var(--female);
+    color: #fff;
+    border-color: transparent;
+  }
+  .btn-gold {
+    background: var(--gold-soft);
+    border-color: rgba(184, 138, 68, 0.42);
+    color: var(--ink);
+  }
+  .btn-icon { width: 38px; padding: 0; font-size: 16px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; border-radius: 9px; }
+
+  /* 性别切换主控栏（醒目、一键区分男女名） */
+  .gender-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .gender-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .gender-tab {
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .gender-tab .g-count {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+
+  .gender-tab.active[data-gender="all"] {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .gender-tab.active[data-gender="male"] {
+    background: var(--male);
+    border-color: var(--male);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  }
+  .gender-tab.active[data-gender="female"] {
+    background: var(--female);
+    border-color: var(--female);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(217, 70, 122, 0.28);
+  }
+  .gender-tab.active[data-gender="neutral"] {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
+  }
+
+  /* 吸顶姓名展示板 */
+  .result-banner {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    backdrop-filter: blur(10px);
+  }
+
+  .name-stage { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .char-box {
+    position: relative;
+    min-width: 62px;
+    height: 66px;
+    padding: 0 12px;
+    border-radius: 13px;
+    background: var(--bg);
+    border: 1.5px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 0.5px), rgba(184, 138, 68, 0.15) calc(50% - 0.5px), rgba(184, 138, 68, 0.15) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(184, 138, 68, 0.15) calc(50% - 0.5px), rgba(184, 138, 68, 0.15) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+  .char-box.locked {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(200, 62, 55, 0.18);
+  }
+  .char-box.pop { animation: popScale 0.36s cubic-bezier(0.22, 1.35, 0.36, 1); }
+  @keyframes popScale {
+    0% { transform: scale(0.86); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  .char-box .char-val {
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-family: "Songti SC", "STSong", "Kaiti SC", "Noto Serif SC", serif;
+    letter-spacing: 2px;
+  }
+
+  .char-box .char-tag {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .char-box .lock-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  .char-box.locked .lock-badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .name-dot { color: var(--gold); font-weight: 800; font-size: 20px; user-select: none; }
+
+  .gender-pill-mini {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--bg-sub);
+    color: var(--ink-muted);
+  }
+  .gender-pill-mini.male { background: var(--male-soft); color: var(--male); }
+  .gender-pill-mini.female { background: var(--female-soft); color: var(--female); }
+
+  .banner-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .seg-switch {
+    display: inline-flex;
+    background: var(--bg-sub);
+    padding: 3px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+  }
+  .seg-switch button {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .seg-switch button.active {
+    background: var(--bg-card);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  /* 转盘网格 */
+  .wheels-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .wheels-grid.three-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  @media (max-width: 1080px) {
+    .wheels-grid.three-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 820px) {
+    .wheels-grid, .wheels-grid.three-cols { grid-template-columns: 1fr; }
+    .gender-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .result-banner { padding: 11px 12px; gap: 10px; }
+    .char-box { min-width: 52px; height: 56px; padding: 0 10px; }
+    .char-box .char-val { font-size: 25px; }
+    .brand-text h1 { font-size: 16px; }
+  }
+
+  /* 转盘卡片 */
+  .wheel-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    position: relative;
+  }
+
+  .wheel-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .wheel-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .wheel-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .wheel-badge.surname { background: rgba(200, 62, 55, 0.13); color: var(--accent); }
+  .wheel-badge.given { background: rgba(42, 92, 106, 0.14); color: var(--teal); }
+  .wheel-badge.male { background: var(--male-soft); color: var(--male); }
+  .wheel-badge.female { background: var(--female-soft); color: var(--female); }
+
+  .wheel-count { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+
+  .pool-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pool-select {
+    flex: 1;
+    min-width: 160px;
+    appearance: none;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 30px 8px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+                      linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .wheel-stage {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    aspect-ratio: 1 / 1;
+    margin: 4px auto;
+    display: grid;
+    place-items: center;
+    user-select: none;
+  }
+
+  .wheel-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    border-radius: 50%;
+    touch-action: none;
+  }
+  .wheel-canvas:active { cursor: grabbing; }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    transform-origin: 50% 10px;
+    z-index: 10;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+    transition: transform 0.05s ease-out;
+  }
+
+  .wheel-center-btn {
+    position: absolute;
+    z-index: 20;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    background: var(--wheel-hub);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    transition: transform 0.14s ease;
+    touch-action: manipulation;
+  }
+  .wheel-center-btn:hover { transform: scale(1.06); }
+  .wheel-center-btn:active { transform: scale(0.94); }
+  .wheel-center-btn .sub { font-size: 10px; font-weight: 600; color: var(--ink-muted); }
+  .wheel-center-btn.surname-btn { border-color: var(--accent); color: var(--accent); }
+  .wheel-center-btn.given-btn { border-color: var(--teal); color: var(--teal); }
+  .wheel-center-btn.male-btn { border-color: var(--male); color: var(--male); }
+  .wheel-center-btn.female-btn { border-color: var(--female); color: var(--female); }
+
+  .wheel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .wheel-result-mini { font-size: 13px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+  .wheel-result-mini strong { font-size: 20px; color: var(--ink); font-family: "Songti SC", "STSong", serif; }
+  .swipe-tip { text-align: center; font-size: 11px; color: var(--ink-muted); margin-top: -6px; }
+
+  /* 底部历史与收藏 */
+  .bottom-panels {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .bottom-panels { grid-template-columns: 1fr; } }
+
+  .panel-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 180px; overflow-y: auto; padding-right: 4px; }
+  .name-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: "Songti SC", "STSong", serif;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .name-chip:hover { border-color: var(--gold); }
+  .name-chip .chip-g { font-size: 11px; font-family: sans-serif; opacity: 0.75; }
+  .name-chip .chip-del { font-size: 12px; color: var(--ink-muted); font-family: sans-serif; padding: 0 2px; }
+  .name-chip .chip-del:hover { color: var(--accent); }
+  .empty-hint { font-size: 13px; color: var(--ink-muted); padding: 10px 0; }
+
+  /* 弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-body { padding: 14px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .text-input {
+    flex: 1;
+    min-width: 160px;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--gold); }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+    max-height: 44vh;
+    overflow-y: auto;
+    padding: 4px 2px;
+  }
+  .grid-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    font-family: "Songti SC", "STSong", serif;
+  }
+  .grid-item.excluded { opacity: 0.34; text-decoration: line-through; }
+
+  .batch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+  .batch-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .batch-card:hover { border-color: var(--gold); }
+  .batch-card .b-name { font-size: 22px; font-weight: 800; font-family: "Songti SC", "STSong", serif; letter-spacing: 2px; }
+  .batch-card .b-sub { margin-top: 6px; font-size: 11px; color: var(--ink-muted); }
+
+  .connect-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .url-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--bg-card);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 12px;
+    word-break: break-all;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal">名</div>
+      <div class="brand-text">
+        <h1>中华姓氏 · 男女起名大转盘</h1>
+        <p id="statsSubtitle">加载字库中...</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-gold" id="btnBatch">✨ 十连抽</button>
+      <button class="btn" id="btnMobileConnect">📱 手机访问 / 安装App</button>
+      <button class="btn btn-icon" id="btnSound" title="音效开关">🔊</button>
+      <button class="btn btn-icon" id="btnTheme" title="浅色/深色">🌙</button>
+    </div>
+  </header>
+
+  <!-- 性别筛选主控栏：一键切换男性/女性/中性/全量名字 -->
+  <section class="gender-bar" aria-label="选择名字性别倾向">
+    <div class="gender-tabs" id="genderTabs">
+      <button class="gender-tab active" data-gender="all">
+        <span>⚡ 不限全量</span><span class="g-count" id="gcAll"></span>
+      </button>
+      <button class="gender-tab" data-gender="male">
+        <span>♂ 男性名字</span><span class="g-count" id="gcMale"></span>
+      </button>
+      <button class="gender-tab" data-gender="female">
+        <span>♀ 女性名字</span><span class="g-count" id="gcFemale"></span>
+      </button>
+      <button class="gender-tab" data-gender="neutral">
+        <span>🌿 中性雅致</span><span class="g-count" id="gcNeutral"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 吸顶姓名展示栏 -->
+  <section class="result-banner" aria-label="当前抽中姓名">
+    <div class="name-stage" id="nameStage"></div>
+    <div class="banner-controls">
+      <span class="gender-pill-mini" id="genderBadgeMini">不限全量</span>
+      <div class="seg-switch" role="group" aria-label="名字字数模式">
+        <button id="modeSingle" class="active" data-mode="1">单字名</button>
+        <button id="modeDouble" data-mode="2">双字名</button>
+      </div>
+      <button class="btn btn-primary" id="btnSpinAll">🎯 一键全转</button>
+      <button class="btn" id="btnCopy">📋 复制</button>
+      <button class="btn" id="btnFav">⭐ 收藏</button>
+    </div>
+  </section>
+
+  <!-- 姓与名分开的独立转盘 -->
+  <main class="wheels-grid" id="wheelsGrid">
+    <!-- 1. 姓氏转盘 -->
+    <article class="wheel-card" id="cardSurname">
+      <div class="wheel-card-header">
+        <div class="wheel-title-wrap">
+          <span class="wheel-badge surname">姓氏转盘</span>
+          <span class="wheel-count" id="countSurname">0 个姓氏</span>
+        </div>
+        <button class="btn btn-sm" id="btnBrowseSurname">📖 字库/编辑</button>
+      </div>
+
+      <div class="pool-bar">
+        <select class="pool-select" id="selectSurname">
+          <option value="all">全部真实姓氏（含单姓+复姓）</option>
+          <option value="common">常见高频姓氏（前300姓）</option>
+          <option value="baijia">传统《百家姓》单姓全集</option>
+          <option value="single">全部单姓</option>
+          <option value="compound">仅复姓（欧阳/诸葛/慕容等）</option>
+        </select>
+      </div>
+
+      <div class="wheel-stage" id="stageSurname">
+        <svg class="wheel-pointer" id="ptrSurname" width="32" height="42" viewBox="0 0 32 42">
+          <path d="M16 40 L4 12 A12 12 0 1 1 28 12 Z" fill="#c83e37" stroke="#fffdf8" stroke-width="2.5"/>
+          <circle cx="16" cy="13" r="4.5" fill="#fffdf8"/>
+        </svg>
+        <canvas class="wheel-canvas" id="canvasSurname"></canvas>
+        <button class="wheel-center-btn surname-btn" id="spinBtnSurname" type="button">
+          <span>转姓</span>
+          <span class="sub">点击/滑动</span>
+        </button>
+      </div>
+      <div class="swipe-tip">👆 点击中心按钮，或直接在转盘上滑动甩转</div>
+
+      <div class="wheel-footer">
+        <div class="wheel-result-mini">当前姓氏：<strong id="resSurname">—</strong></div>
+        <button class="btn btn-primary btn-sm" id="btnSpinSurname" type="button">旋转姓氏</button>
+      </div>
+    </article>
+
+    <!-- 2. 名字转盘（首字） -->
+    <article class="wheel-card" id="cardGiven1">
+      <div class="wheel-card-header">
+        <div class="wheel-title-wrap">
+          <span class="wheel-badge given" id="badgeGiven1">名字转盘</span>
+          <span class="wheel-count" id="countGiven1">0 个汉字</span>
+        </div>
+        <button class="btn btn-sm" id="btnBrowseGiven1">📖 字库/编辑</button>
+      </div>
+
+      <div class="pool-bar">
+        <select class="pool-select" id="selectGiven1"></select>
+      </div>
+
+      <div class="wheel-stage" id="stageGiven1">
+        <svg class="wheel-pointer" id="ptrGiven1" width="32" height="42" viewBox="0 0 32 42">
+          <path id="ptrGiven1Path" d="M16 40 L4 12 A12 12 0 1 1 28 12 Z" fill="#2a5c6a" stroke="#fffdf8" stroke-width="2.5"/>
+          <circle cx="16" cy="13" r="4.5" fill="#fffdf8"/>
+        </svg>
+        <canvas class="wheel-canvas" id="canvasGiven1"></canvas>
+        <button class="wheel-center-btn given-btn" id="spinBtnGiven1" type="button">
+          <span id="spinLblGiven1">转名</span>
+          <span class="sub">点击/滑动</span>
+        </button>
+      </div>
+      <div class="swipe-tip" id="tipGiven1">👆 自动跟随上方所选性别（男名/女名/不限）真随机抽取</div>
+
+      <div class="wheel-footer">
+        <div class="wheel-result-mini"><span id="resLblGiven1">当前名字</span>：<strong id="resGiven1">—</strong></div>
+        <button class="btn btn-teal btn-sm" id="btnSpinGiven1" type="button">旋转名字</button>
+      </div>
+    </article>
+
+    <!-- 3. 名字转盘（尾字，双字名模式显示） -->
+    <article class="wheel-card" id="cardGiven2" style="display:none;">
+      <div class="wheel-card-header">
+        <div class="wheel-title-wrap">
+          <span class="wheel-badge given" id="badgeGiven2">名字转盘 · 尾字</span>
+          <span class="wheel-count" id="countGiven2">0 个汉字</span>
+        </div>
+        <button class="btn btn-sm" id="btnBrowseGiven2">📖 字库/编辑</button>
+      </div>
+
+      <div class="pool-bar">
+        <select class="pool-select" id="selectGiven2"></select>
+      </div>
+
+      <div class="wheel-stage" id="stageGiven2">
+        <svg class="wheel-pointer" id="ptrGiven2" width="32" height="42" viewBox="0 0 32 42">
+          <path id="ptrGiven2Path" d="M16 40 L4 12 A12 12 0 1 1 28 12 Z" fill="#b88a44" stroke="#fffdf8" stroke-width="2.5"/>
+          <circle cx="16" cy="13" r="4.5" fill="#fffdf8"/>
+        </svg>
+        <canvas class="wheel-canvas" id="canvasGiven2"></canvas>
+        <button class="wheel-center-btn" style="border-color:var(--gold);color:var(--gold);" id="spinBtnGiven2" type="button">
+          <span>转尾字</span>
+          <span class="sub">点击/滑动</span>
+        </button>
+      </div>
+      <div class="swipe-tip">👆 可为尾字单独选不同子风格，自由搭配双字名</div>
+
+      <div class="wheel-footer">
+        <div class="wheel-result-mini">当前尾字：<strong id="resGiven2">—</strong></div>
+        <button class="btn btn-gold btn-sm" id="btnSpinGiven2" type="button">旋转尾字</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- 历史与收藏 -->
+  <section class="bottom-panels">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2>⭐ 我的收藏 <span class="wheel-count" id="favCount">(0)</span></h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btnExportFav">导出 TXT</button>
+          <button class="btn btn-sm" id="btnClearFav">清空</button>
+        </div>
+      </div>
+      <div class="chip-list" id="favList">
+        <div class="empty-hint">转到喜欢的名字，点上方「⭐ 收藏」保存下来～</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2>🕘 最近抽签记录 <span class="wheel-count" id="histCount">(0)</span></h2>
+        <button class="btn btn-sm" id="btnClearHist">清空</button>
+      </div>
+      <div class="chip-list" id="histList">
+        <div class="empty-hint">开始转动转盘，抽签结果会自动记录在这里。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 字库浏览与自定义弹窗 -->
+<div class="modal-backdrop" id="poolModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="poolModalTitle">字库浏览与管理</h3>
+      <button class="btn btn-sm" id="closePoolModal">✕ 关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="search-row">
+        <input class="text-input" id="poolSearch" placeholder="搜索汉字（如：苏、欧阳、瑾）..." />
+        <button class="btn btn-sm" id="btnResetExcluded">恢复已排除字</button>
+      </div>
+      <div class="search-row">
+        <input class="text-input" id="customAddInput" placeholder="添加自定义字/复姓（单字直接连写，复姓用空格隔开）" />
+        <button class="btn btn-primary btn-sm" id="btnCustomAdd">＋ 加入本池</button>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span id="poolModalStats">共 0 项</span>
+        <span id="poolPageInfo"></span>
+      </div>
+      <div class="char-grid" id="poolGrid"></div>
+      <div style="display:flex;justify-content:center;gap:10px;align-items:center;">
+        <button class="btn btn-sm" id="btnPrevPage">上一页</button>
+        <span style="font-size:12px;color:var(--ink-muted);" id="pageNumText">1 / 1</span>
+        <button class="btn btn-sm" id="btnNextPage">下一页</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 十连抽弹窗 -->
+<div class="modal-backdrop" id="batchModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="batchTitle">✨ 一键十连抽</h3>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" id="btnBatchReroll">🔄 再抽十个</button>
+        <button class="btn btn-sm" id="closeBatchModal">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--ink-muted);">自动遵循当前选中的性别模式（男名/女名/不限）、字库风格与锁定字。点击任意名字即可采用并收藏。</div>
+      <div class="batch-grid" id="batchGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 手机访问 & 安装为独立 App 弹窗 -->
+<div class="modal-backdrop" id="connectModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">
+      <h3>📱 手机访问 & 安装为独立软件 / App</h3>
+      <button class="btn btn-sm" id="closeConnectModal">✕ 关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="connect-box" id="pwaInstallBox" style="display:none;">
+        <div style="font-weight:800;font-size:14px;">🚀 一键安装为独立桌面软件 / 手机 App</div>
+        <div style="font-size:12px;color:var(--ink-muted);">安装后将在桌面/主屏幕生成独立图标，全屏无地址栏运行，支持完全离线使用。</div>
+        <button class="btn btn-primary" id="btnDoPwaInstall">立即安装到设备</button>
+      </div>
+
+      <div class="connect-box">
+        <div style="font-weight:800;font-size:14px;">🌐 当前访问网址（手机与电脑同一 Wi-Fi 或线上打开）</div>
+        <div id="netUrlList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="font-size:12px;color:var(--ink-muted);line-height:1.6;">
+          • <b>苹果手机（iPhone）</b>：用 Safari 打开上方网址 → 点底部「分享」图标 → 选「添加到主屏幕」，即可变成独立 App。<br/>
+          • <b>安卓手机</b>：用 Chrome / Edge / 系统浏览器打开 → 点右上角菜单 →「安装应用」或「添加到主屏幕」。<br/>
+          • <b>电脑端</b>：直接双击目录里的 <code>启动中文起名转盘.bat</code> 即可以独立无边框软件窗口打开！
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORD_DATA = {"surnames":{"all":["李","王","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎","余","潘","杜","戴","夏","钟","汪","田","任","姜","范","方","石","姚","谭","廖","邹","熊","金","陆","郝","孔","白","崔","康","毛","邱","秦","江","史","顾","侯","邵","孟","龙","万","段","雷","钱","汤","尹","黎","易","常","武","乔","贺","赖","龚","文","庞","樊","兰","殷","施","陶","洪","翟","安","颜","倪","严","牛","温","芦","季","俞","章","鲁","葛","伍","韦","申","尤","毕","聂","丛","焦","向","柳","邢","路","岳","齐","梅","莫","庄","辛","管","祝","左","涂","谷","祁","时","舒","耿","牟","卜","詹","关","苗","凌","费","纪","靳","童","欧","甄","裴","储","卫","查","屈","鲍","覃","霍","薄","景","桂","肖","付","代","候","蓝","窦","冼","邝","揭","麦","区","招","仝","亓","谌","淳","澹","敦","盘","闭","农","甘","班","褚","华","戚","喻","柏","水","云","奚","郎","昌","凤","花","酆","廉","岑","滕","邬","乐","皮","卞","元","平","和","穆","湛","禹","狄","米","贝","明","臧","计","伏","成","谈","茅","项","阮","闵","席","麻","强","娄","危","盛","刁","丘","骆","虞","支","柯","昝","经","房","裘","缪","干","解","应","宗","宣","贲","郁","单","杭","包","诸","吉","钮","嵇","滑","荣","翁","荀","羊","於","惠","曲","家","封","芮","羿","汲","邴","糜","松","井","富","巫","乌","巴","弓","牧","隗","山","车","宓","蓬","全","郗","仰","秋","仲","伊","宫","宁","仇","栾","暴","钭","厉","戎","祖","符","束","幸","司","韶","郜","蓟","印","宿","怀","蒲","邰","从","鄂","索","咸","籍","卓","蔺","屠","蒙","池","阴","胥","能","苍","双","闻","莘","党","贡","劳","逄","姬","扶","堵","冉","宰","郦","雍","却","璩","桑","濮","寿","通","边","扈","燕","冀","郏","浦","尚","别","晏","柴","瞿","充","慕","连","茹","习","宦","艾","鱼","容","古","慎","戈","庾","终","暨","居","衡","步","都","满","弘","匡","国","寇","广","禄","阙","东","殳","沃","利","蔚","越","夔","隆","师","巩","厍","晁","勾","敖","融","冷","訾","阚","那","简","饶","空","毋","沙","乜","养","鞠","须","丰","巢","蒯","相","后","荆","红","游","竺","权","逯","盖","益","桓","公","仉","督","晋","楚","闫","法","汝","鄢","钦","归","海","帅","缑","亢","况","琴","商","佘","佴","伯","赏","墨","哈","谯","笪","年","爱","阳","佟","言","福","阿","端","苟","官","光","赫","虎","敬","开","旷","练","楼","鹿","律","闾","民","母","木","纳","南","朴","祈","其","启","千","青","清","庆","求","瑞","赛","上","书","税","斯","粟","台","太","泰","铁","同","维","西","希","仙","鲜","香","新","信","休","修","续","寻","扬","衣","仪","夷","银","英","永","有","宇","原","源","恽","折","真","枝","植","智","竹","资","傲","霸","百","拜","邦","宝","保","北","本","冰","丙","秉","博","布","才","藏","操","策","层","茶","产","长","畅","朝","臣","城","诚","承","冲","崇","初","除","春","纯","慈","聪","翠","达","大","丹","旦","当","刀","道","德","登","迪","典","电","殿","叠","冬","栋","洞","豆","独","度","顿","多","朵","恩","发","帆","凡","繁","芳","防","飞","非","菲","斐","风","枫","峰","锋","逢","佛","夫","浮","服","抚","府","辅","父","赋","刚","岗","纲","钢","港","膏","告","歌","格","根","耕","工","功","恭","共","股","鼓","固","瓜","观","冠","贯","规","圭","贵","果","过","寒","汉","行","航","豪","毫","好","号","浩","禾","合","河","荷","黑","恒","横","宏","虹","鸿","厚","呼","壶","户","护","淮","欢","环","还","焕","皇","煌","辉","回","会","绘","慧","活","火","机","奇","基","绩","极","集","继","寄","佳","嘉","甲","坚","间","建","健","剑","鉴","将","疆","奖","匠","交","娇","胶","角","教","阶","节","杰","洁","结","捷","介","界","今","斤","津","锦","进","京","晶","精","警","净","静","镜","九","久","酒","驹","菊","局","举","巨","聚","决","觉","军","君","均","钧","俊","峻","骏","凯","慷","考","科","克","客","课","肯","库","快","宽","款","狂","矿","亏","昆","坤","阔","来","莱","浪","牢","老","礼","理","鲤","力","历","立","丽","莲","联","良","凉","粮","亮","量","辽","临","灵","铃","陵","领","岭","令","流","留","六","炉","录","露","旅","绿","伦","轮","论","落","洛","玛","迈","漫","忙","芒","猫","茂","贸","帽","枚","眉","美","妹","门","萌","盟","猛","梦","弥","迷","秘","蜜","棉","眠","绵","免","面","妙","庙","敏","名","鸣","铭","命","模","魔","漠","默","谋","男","难","尼","念","凝","暖","诺","排","派","攀","判","盼","旁","炮","陪","培","佩","配","朋","棚","批","篇","片","飘","漂","评","苹","屏","瓶","坡","婆","普","谱","七","栖","期","漆","棋","旗","企","起","气","契","器","牵","谦","签","前","潜","浅","墙","悄","侨","桥","巧","亲","芹","勤","轻","倾","情","晴","擎","穷","琼","球","渠","趣","圈","泉","拳","雀","确","鹊","群","然","燃","壤","让","热","人","仁","忍","韧","日","绒","柔","如","儒","入","软","锐","润","若","萨","塞","三","散","森","僧","杉","衫","珊","闪","陕","善","少","绍","舍","设","社","伸","身","深","神","审","升","生","声","胜","绳","省","圣","诗","狮","十","实","使","士","氏","世","市","式","事","侍","势","视","室","适","释","收","守","首","抒","叔","枢","殊","疏","熟","暑","署","属","术","树","数","霜","爽","顺","硕","丝","私","思","四","寺","诵","素","速","酸","算","随","岁","穗","缩","锁","塔","潭","坦","探","堂","塘","糖","涛","桃","特","腾","提","题","体","天","添","甜","厅","听","亭","庭","艇","桐","铜","统","图","途","土","兔","团","推","吞","屯","托","拓","瓦","外","弯","湾","丸","完","玩","顽","挽","晚","网","望","威","微","薇","为","围","唯","惟","伟","尾","委","未","位","味","慰","稳","问","屋","无","梧","五","午","舞","务","悟","雾","夕","昔","息","悉","惜","稀","溪","洗","喜","戏","细","峡","霞","厦","先","闲","弦","贤","显","险","现","县","宪","献","乡","箱","湘","详","祥","翔","享","响","巷","象","橡","消","宵","小","晓","孝","校","笑","协","谐","携","心","欣","薪","兴","星","形","醒","姓","性","雄","秀","绣","袖","虚","需","序","绪","悬","旋","选","学","雪","巡","循","训","讯","迅","牙","芽","崖","雅","亚","烟","延","岩","沿","炎","研","盐","眼","演","宴","艳","焰","雁","央","洋","样","腰","遥","药","耀","爷","冶","野","业","夜","液","一","医","依","宜","姨","移","遗","乙","义","亿","艺","议","亦","异","役","译","谊","逸","意","溢","毅","翼","因","音","姻","引","隐","樱","鹰","迎","盈","营","赢","影","映","硬","佣","咏","泳","勇","涌","用","优","忧","幽","悠","由","邮","犹","油","友","右","幼","予","娱","渔","愉","与","羽","雨","语","玉","育","浴","预","域","欲","御","裕","遇","愈","誉","园","员","圆","援","缘","远","院","愿","约","月","悦","阅","跃","匀","允","运","韵","蕴","载","赞","早","枣","责","择","则","泽","增","赠","扎","闸","宅","债","寨","沾","瞻","展","占","战","彰","樟","掌","丈","兆","照","哲","浙","珍","针","镇","阵","振","震","争","征","整","正","证","政","之","芝","知","直","值","职","殖","止","旨","纸","指","至","志","制","治","质","致","秩","置","中","忠","重","州","舟","洲","昼","株","珠","烛","主","助","注","驻","柱","著","筑","铸","专","砖","转","壮","状","追","准","桌","姿","滋","子","紫","字","自","综","踪","总","纵","奏","租","足","族","钻","最","尊","遵","作","座","欧阳","太史","端木","上官","司马","东方","独孤","南宫","万俟","闻人","夏侯","诸葛","尉迟","公羊","赫连","澹台","皇甫","宗政","濮阳","公冶","太叔","申屠","公孙","慕容","仲孙","钟离","长孙","宇文","司徒","鲜于","司空","闾丘","子车","亓官","司寇","巫马","公西","颛孙","壤驷","公良","漆雕","乐正","宰父","谷梁","拓跋","夹谷","轩辕","令狐","段干","百里","呼延","东郭","南门","羊舌","微生","公户","公玉","公仪","梁丘","公仲","公上","公门","公山","公坚","左丘","公伯","西门","公祖","第五","公乘","贯丘","公皙","南荣","东里","东宫","仲长","子书","子桑","即墨","达奚","褚师","淳于","单于","叔孙","孟孙","季孙","东门","高堂","北堂","东野","归海","有琴","纳兰","完颜","耶律","赫舍里","爱新觉罗","叶赫那拉","钮祜禄","瓜尔佳","富察","佟佳","马佳","索绰罗","齐佳","那拉","博尔济吉特","南郭","北宫","西野","新垣","夏父","毌丘","毋丘","相里","胡母","浮丘","安陵","安期","安平","安阳","白马","北冥","北山","长伯","成公","成阳","池阳","东阳","东乡","东陵","东莱","斗谷","方雷","高阳","高陵","谷那","姑布","广成","浩星","贺兰","贺拔","贺娄","黑齿","侯莫陈","斛律","胡非","皇父","吉白","九方","开阳","昆吾","老成","冷沦","林闾","龙丘","陆费","满堂","茅夷","弥牟","密茅","墨夷","木易","南伯","南史","南乡","南野","欧侯","平陵","平宁","蒲卢","期思","綦毋","屈突","屈侯","容成","茹茹","如罗","三闾","三饭","桑丘","少室","少正","社南","社北","申徒","申鲜","沈犹","胜屠","石作","士孙","侍其","叔仲","司城","司鸿","司功","素和","太公","太仲","唐溪","陶丘","同蹄","统万","涂山","吐谷浑","吐贺","万俊","王孙","王官","王人","尾生","温孤","屋庐","巫阳","五鹿","武安","武成","武仲","西乡","西陵","西宫","息夫","鲜阳","咸丘","相夫","信都","信平","修鱼","徐吾","宣于","轩丘","玄冥","寻梁","延陵","阳成","阳丘","养由","伊祁","伊尹","依罗","乙弗","义渠","阴康","游棣","有仍","有巢","有莘","于陵","郁朱","原伯","乐羊","越椒","宰氏","章仇","长鱼","正令","执失","中行","中叔","中梁","中垒","终古","钟吾","周阳","周生","朱邪","主父","专孙","祝融","子人","子服","子家","子南","子叔","子阳","子游","子舆","子洲","宗伯","左人","左行","左师","作丘"],"common":["李","王","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎","余","潘","杜","戴","夏","钟","汪","田","任","姜","范","方","石","姚","谭","廖","邹","熊","金","陆","郝","孔","白","崔","康","毛","邱","秦","江","史","顾","侯","邵","孟","龙","万","段","雷","钱","汤","尹","黎","易","常","武","乔","贺","赖","龚","文","庞","樊","兰","殷","施","陶","洪","翟","安","颜","倪","严","牛","温","芦","季","俞","章","鲁","葛","伍","韦","申","尤","毕","聂","丛","焦","向","柳","邢","路","岳","齐","梅","莫","庄","辛","管","祝","左","涂","谷","祁","时","舒","耿","牟","卜","詹","关","苗","凌","费","纪","靳","童","欧","甄","裴","储","卫","查","屈","鲍","覃","霍","薄","景","桂","肖","付","代","候","蓝","窦","冼","邝","揭","麦","区","招","仝","亓","谌","淳","澹","敦","盘","闭","农","甘","班","褚","华","戚","喻","柏","水","云","奚","郎","昌","凤","花","酆","廉","岑","滕","邬","乐","皮","卞","元","平","和","穆","湛","禹","狄","米","贝","明","臧","计","伏","成","谈","茅","项","阮","闵","席","麻","强","娄","危","盛","刁","丘","骆","虞","支","柯","昝","经","房","裘","缪","干","解","应","宗","宣","贲","郁","单","杭","包","诸","吉","钮","嵇","滑","荣","翁","荀","羊","於","惠","曲","家","封","芮","羿","汲","邴","糜","松","井","富","巫","乌","巴","弓","牧","隗","山","车","宓","蓬","全","郗","仰","秋","仲","伊","宫","宁","仇"],"baijia":["赵","钱","孙","李","周","吴","郑","王","冯","陈","褚","卫","蒋","沈","韩","杨","朱","秦","尤","许","何","吕","施","张","孔","曹","严","华","金","魏","陶","姜","戚","谢","邹","喻","柏","水","窦","章","云","苏","潘","葛","奚","范","彭","郎","鲁","韦","昌","马","苗","凤","花","方","俞","任","袁","柳","酆","鲍","史","唐","费","廉","岑","薛","雷","贺","倪","汤","滕","殷","罗","毕","郝","邬","安","常","乐","于","时","傅","皮","卞","齐","康","伍","余","元","卜","顾","孟","平","黄","和","穆","萧","尹","姚","邵","湛","汪","祁","毛","禹","狄","米","贝","明","臧","计","伏","成","戴","谈","宋","茅","庞","熊","纪","舒","屈","项","祝","董","梁","杜","阮","蓝","闵","席","季","麻","强","贾","路","娄","危","江","童","颜","郭","梅","盛","林","刁","钟","徐","丘","骆","高","夏","蔡","田","樊","胡","凌","霍","虞","万","支","柯","昝","管","卢","莫","经","房","裘","缪","干","解","应","宗","丁","宣","贲","邓","郁","单","杭","洪","包","诸","左","石","崔","吉","钮","龚","程","嵇","邢","滑","裴","陆","荣","翁","荀","羊","於","惠","甄","曲","家","封","芮","羿","储","靳","汲","邴","糜","松","井","段","富","巫","乌","焦","巴","弓","牧","隗","山","谷","车","侯","宓","蓬","全","郗","班","仰","秋","仲","伊","宫","宁","仇","栾","暴","甘","钭","厉","戎","祖","武","符","刘","景","詹","束","龙","叶","幸","司","韶","郜","黎","蓟","薄","印","宿","白","怀","蒲","邰","从","鄂","索","咸","籍","赖","卓","蔺","屠","蒙","池","乔","阴","胥","能","苍","双","闻","莘","党","翟","谭","贡","劳","逄","姬","申","扶","堵","冉","宰","郦","雍","却","璩","桑","桂","濮","牛","寿","通","边","扈","燕","冀","郏","浦","尚","农","温","别","庄","晏","柴","瞿","阎","充","慕","连","茹","习","宦","艾","鱼","容","向","古","易","慎","戈","廖","庾","终","暨","居","衡","步","都","耿","满","弘","匡","国","文","寇","广","禄","阙","东","欧","殳","沃","利","蔚","越","夔","隆","师","巩","厍","聂","晁","勾","敖","融","冷","訾","辛","阚","那","简","饶","空","曾","毋","沙","乜","养","鞠","须","丰","巢","关","蒯","相","查","后","荆","红","游","竺","权","逯","盖","益","桓","公","仉","督","晋","楚","闫","法","汝","鄢","涂","钦","归","海","岳","帅","缑","亢","况","琴","商","牟","佘","佴","伯","赏","墨","哈","谯","笪","年","爱","阳","佟","言","福"],"single":["李","王","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎","余","潘","杜","戴","夏","钟","汪","田","任","姜","范","方","石","姚","谭","廖","邹","熊","金","陆","郝","孔","白","崔","康","毛","邱","秦","江","史","顾","侯","邵","孟","龙","万","段","雷","钱","汤","尹","黎","易","常","武","乔","贺","赖","龚","文","庞","樊","兰","殷","施","陶","洪","翟","安","颜","倪","严","牛","温","芦","季","俞","章","鲁","葛","伍","韦","申","尤","毕","聂","丛","焦","向","柳","邢","路","岳","齐","梅","莫","庄","辛","管","祝","左","涂","谷","祁","时","舒","耿","牟","卜","詹","关","苗","凌","费","纪","靳","童","欧","甄","裴","储","卫","查","屈","鲍","覃","霍","薄","景","桂","肖","付","代","候","蓝","窦","冼","邝","揭","麦","区","招","仝","亓","谌","淳","澹","敦","盘","闭","农","甘","班","褚","华","戚","喻","柏","水","云","奚","郎","昌","凤","花","酆","廉","岑","滕","邬","乐","皮","卞","元","平","和","穆","湛","禹","狄","米","贝","明","臧","计","伏","成","谈","茅","项","阮","闵","席","麻","强","娄","危","盛","刁","丘","骆","虞","支","柯","昝","经","房","裘","缪","干","解","应","宗","宣","贲","郁","单","杭","包","诸","吉","钮","嵇","滑","荣","翁","荀","羊","於","惠","曲","家","封","芮","羿","汲","邴","糜","松","井","富","巫","乌","巴","弓","牧","隗","山","车","宓","蓬","全","郗","仰","秋","仲","伊","宫","宁","仇","栾","暴","钭","厉","戎","祖","符","束","幸","司","韶","郜","蓟","印","宿","怀","蒲","邰","从","鄂","索","咸","籍","卓","蔺","屠","蒙","池","阴","胥","能","苍","双","闻","莘","党","贡","劳","逄","姬","扶","堵","冉","宰","郦","雍","却","璩","桑","濮","寿","通","边","扈","燕","冀","郏","浦","尚","别","晏","柴","瞿","充","慕","连","茹","习","宦","艾","鱼","容","古","慎","戈","庾","终","暨","居","衡","步","都","满","弘","匡","国","寇","广","禄","阙","东","殳","沃","利","蔚","越","夔","隆","师","巩","厍","晁","勾","敖","融","冷","訾","阚","那","简","饶","空","毋","沙","乜","养","鞠","须","丰","巢","蒯","相","后","荆","红","游","竺","权","逯","盖","益","桓","公","仉","督","晋","楚","闫","法","汝","鄢","钦","归","海","帅","缑","亢","况","琴","商","佘","佴","伯","赏","墨","哈","谯","笪","年","爱","阳","佟","言","福","阿","端","苟","官","光","赫","虎","敬","开","旷","练","楼","鹿","律","闾","民","母","木","纳","南","朴","祈","其","启","千","青","清","庆","求","瑞","赛","上","书","税","斯","粟","台","太","泰","铁","同","维","西","希","仙","鲜","香","新","信","休","修","续","寻","扬","衣","仪","夷","银","英","永","有","宇","原","源","恽","折","真","枝","植","智","竹","资","傲","霸","百","拜","邦","宝","保","北","本","冰","丙","秉","博","布","才","藏","操","策","层","茶","产","长","畅","朝","臣","城","诚","承","冲","崇","初","除","春","纯","慈","聪","翠","达","大","丹","旦","当","刀","道","德","登","迪","典","电","殿","叠","冬","栋","洞","豆","独","度","顿","多","朵","恩","发","帆","凡","繁","芳","防","飞","非","菲","斐","风","枫","峰","锋","逢","佛","夫","浮","服","抚","府","辅","父","赋","刚","岗","纲","钢","港","膏","告","歌","格","根","耕","工","功","恭","共","股","鼓","固","瓜","观","冠","贯","规","圭","贵","果","过","寒","汉","行","航","豪","毫","好","号","浩","禾","合","河","荷","黑","恒","横","宏","虹","鸿","厚","呼","壶","户","护","淮","欢","环","还","焕","皇","煌","辉","回","会","绘","慧","活","火","机","奇","基","绩","极","集","继","寄","佳","嘉","甲","坚","间","建","健","剑","鉴","将","疆","奖","匠","交","娇","胶","角","教","阶","节","杰","洁","结","捷","介","界","今","斤","津","锦","进","京","晶","精","警","净","静","镜","九","久","酒","驹","菊","局","举","巨","聚","决","觉","军","君","均","钧","俊","峻","骏","凯","慷","考","科","克","客","课","肯","库","快","宽","款","狂","矿","亏","昆","坤","阔","来","莱","浪","牢","老","礼","理","鲤","力","历","立","丽","莲","联","良","凉","粮","亮","量","辽","临","灵","铃","陵","领","岭","令","流","留","六","炉","录","露","旅","绿","伦","轮","论","落","洛","玛","迈","漫","忙","芒","猫","茂","贸","帽","枚","眉","美","妹","门","萌","盟","猛","梦","弥","迷","秘","蜜","棉","眠","绵","免","面","妙","庙","敏","名","鸣","铭","命","模","魔","漠","默","谋","男","难","尼","念","凝","暖","诺","排","派","攀","判","盼","旁","炮","陪","培","佩","配","朋","棚","批","篇","片","飘","漂","评","苹","屏","瓶","坡","婆","普","谱","七","栖","期","漆","棋","旗","企","起","气","契","器","牵","谦","签","前","潜","浅","墙","悄","侨","桥","巧","亲","芹","勤","轻","倾","情","晴","擎","穷","琼","球","渠","趣","圈","泉","拳","雀","确","鹊","群","然","燃","壤","让","热","人","仁","忍","韧","日","绒","柔","如","儒","入","软","锐","润","若","萨","塞","三","散","森","僧","杉","衫","珊","闪","陕","善","少","绍","舍","设","社","伸","身","深","神","审","升","生","声","胜","绳","省","圣","诗","狮","十","实","使","士","氏","世","市","式","事","侍","势","视","室","适","释","收","守","首","抒","叔","枢","殊","疏","熟","暑","署","属","术","树","数","霜","爽","顺","硕","丝","私","思","四","寺","诵","素","速","酸","算","随","岁","穗","缩","锁","塔","潭","坦","探","堂","塘","糖","涛","桃","特","腾","提","题","体","天","添","甜","厅","听","亭","庭","艇","桐","铜","统","图","途","土","兔","团","推","吞","屯","托","拓","瓦","外","弯","湾","丸","完","玩","顽","挽","晚","网","望","威","微","薇","为","围","唯","惟","伟","尾","委","未","位","味","慰","稳","问","屋","无","梧","五","午","舞","务","悟","雾","夕","昔","息","悉","惜","稀","溪","洗","喜","戏","细","峡","霞","厦","先","闲","弦","贤","显","险","现","县","宪","献","乡","箱","湘","详","祥","翔","享","响","巷","象","橡","消","宵","小","晓","孝","校","笑","协","谐","携","心","欣","薪","兴","星","形","醒","姓","性","雄","秀","绣","袖","虚","需","序","绪","悬","旋","选","学","雪","巡","循","训","讯","迅","牙","芽","崖","雅","亚","烟","延","岩","沿","炎","研","盐","眼","演","宴","艳","焰","雁","央","洋","样","腰","遥","药","耀","爷","冶","野","业","夜","液","一","医","依","宜","姨","移","遗","乙","义","亿","艺","议","亦","异","役","译","谊","逸","意","溢","毅","翼","因","音","姻","引","隐","樱","鹰","迎","盈","营","赢","影","映","硬","佣","咏","泳","勇","涌","用","优","忧","幽","悠","由","邮","犹","油","友","右","幼","予","娱","渔","愉","与","羽","雨","语","玉","育","浴","预","域","欲","御","裕","遇","愈","誉","园","员","圆","援","缘","远","院","愿","约","月","悦","阅","跃","匀","允","运","韵","蕴","载","赞","早","枣","责","择","则","泽","增","赠","扎","闸","宅","债","寨","沾","瞻","展","占","战","彰","樟","掌","丈","兆","照","哲","浙","珍","针","镇","阵","振","震","争","征","整","正","证","政","之","芝","知","直","值","职","殖","止","旨","纸","指","至","志","制","治","质","致","秩","置","中","忠","重","州","舟","洲","昼","株","珠","烛","主","助","注","驻","柱","著","筑","铸","专","砖","转","壮","状","追","准","桌","姿","滋","子","紫","字","自","综","踪","总","纵","奏","租","足","族","钻","最","尊","遵","作","座"],"compound":["欧阳","太史","端木","上官","司马","东方","独孤","南宫","万俟","闻人","夏侯","诸葛","尉迟","公羊","赫连","澹台","皇甫","宗政","濮阳","公冶","太叔","申屠","公孙","慕容","仲孙","钟离","长孙","宇文","司徒","鲜于","司空","闾丘","子车","亓官","司寇","巫马","公西","颛孙","壤驷","公良","漆雕","乐正","宰父","谷梁","拓跋","夹谷","轩辕","令狐","段干","百里","呼延","东郭","南门","羊舌","微生","公户","公玉","公仪","梁丘","公仲","公上","公门","公山","公坚","左丘","公伯","西门","公祖","第五","公乘","贯丘","公皙","南荣","东里","东宫","仲长","子书","子桑","即墨","达奚","褚师","淳于","单于","叔孙","孟孙","季孙","东门","高堂","北堂","东野","归海","有琴","纳兰","完颜","耶律","赫舍里","爱新觉罗","叶赫那拉","钮祜禄","瓜尔佳","富察","佟佳","马佳","索绰罗","齐佳","那拉","博尔济吉特","南郭","北宫","西野","新垣","夏父","毌丘","毋丘","相里","胡母","浮丘","安陵","安期","安平","安阳","白马","北冥","北山","长伯","成公","成阳","池阳","东阳","东乡","东陵","东莱","斗谷","方雷","高阳","高陵","谷那","姑布","广成","浩星","贺兰","贺拔","贺娄","黑齿","侯莫陈","斛律","胡非","皇父","吉白","九方","开阳","昆吾","老成","冷沦","林闾","龙丘","陆费","满堂","茅夷","弥牟","密茅","墨夷","木易","南伯","南史","南乡","南野","欧侯","平陵","平宁","蒲卢","期思","綦毋","屈突","屈侯","容成","茹茹","如罗","三闾","三饭","桑丘","少室","少正","社南","社北","申徒","申鲜","沈犹","胜屠","石作","士孙","侍其","叔仲","司城","司鸿","司功","素和","太公","太仲","唐溪","陶丘","同蹄","统万","涂山","吐谷浑","吐贺","万俊","王孙","王官","王人","尾生","温孤","屋庐","巫阳","五鹿","武安","武成","武仲","西乡","西陵","西宫","息夫","鲜阳","咸丘","相夫","信都","信平","修鱼","徐吾","宣于","轩丘","玄冥","寻梁","延陵","阳成","阳丘","养由","伊祁","伊尹","依罗","乙弗","义渠","阴康","游棣","有仍","有巢","有莘","于陵","郁朱","原伯","乐羊","越椒","宰氏","章仇","长鱼","正令","执失","中行","中叔","中梁","中垒","终古","钟吾","周阳","周生","朱邪","主父","专孙","祝融","子人","子服","子家","子南","子叔","子阳","子游","子舆","子洲","宗伯","左人","左行","左师","作丘"]},"names":{"all":["阿","皑","蔼","艾","爱","鞍","安","岸","案","昂","凹","敖","翱","傲","奥","澳","芭","捌","八","跋","靶","把","耙","坝","爸","白","柏","百","摆","佰","拜","斑","班","般","颁","版","扮","伴","瓣","半","办","邦","帮","榜","棒","蚌","苞","胞","包","褒","保","饱","宝","抱","报","暴","豹","鲍","爆","碑","北","辈","贝","倍","备","奔","本","迸","比","笔","彼","碧","蓖","毕","毖","币","庇","闭","敝","必","辟","壁","陛","鞭","边","编","贬","扁","便","变","卞","辨","辩","辫","遍","标","彪","膘","表","鳖","憋","彬","斌","濒","滨","宾","摈","兵","冰","柄","丙","秉","饼","炳","并","玻","播","拨","钵","波","博","勃","搏","箔","伯","帛","舶","膊","渤","泊","驳","捕","卜","哺","补","埠","步","簿","部","怖","擦","猜","裁","材","才","财","睬","采","彩","蔡","餐","参","蚕","惭","灿","苍","舱","仓","沧","操","槽","曹","策","侧","册","测","层","蹭","插","叉","茬","茶","查","碴","搽","察","岔","差","诧","拆","柴","搀","掺","蝉","谗","缠","产","阐","颤","昌","猖","场","尝","常","长","偿","厂","敞","畅","唱","倡","超","抄","钞","朝","嘲","潮","巢","车","扯","撤","掣","彻","澈","郴","臣","辰","晨","忱","沉","陈","趁","衬","撑","称","城","橙","成","呈","乘","程","惩","澄","诚","承","逞","骋","秤","持","匙","池","弛","驰","侈","尺","赤","翅","斥","炽","充","冲","崇","宠","抽","酬","畴","踌","稠","筹","仇","绸","瞅","初","出","橱","厨","躇","锄","雏","滁","除","楚","础","储","矗","搐","触","处","揣","川","穿","椽","传","船","喘","串","窗","幢","床","闯","创","炊","捶","垂","春","椿","醇","淳","纯","绰","疵","磁","雌","辞","慈","瓷","词","此","赐","次","聪","葱","囱","匆","从","丛","凑","粗","醋","簇","促","蹿","篡","摧","崔","催","瘁","粹","淬","翠","村","存","寸","磋","撮","措","挫","错","搭","达","答","瘩","大","歹","傣","戴","带","殆","代","贷","袋","待","逮","耽","丹","郸","掸","旦","但","惮","淡","诞","弹","蛋","当","挡","党","荡","档","刀","捣","蹈","岛","祷","导","到","稻","道","德","蹬","灯","登","等","瞪","凳","邓","堤","低","滴","迪","敌","笛","狄","涤","翟","嫡","抵","底","蒂","第","帝","弟","递","缔","颠","掂","滇","碘","点","典","靛","电","佃","甸","店","惦","奠","淀","殿","碉","叼","雕","刁","钓","调","爹","蝶","迭","谍","叠","丁","盯","叮","顶","鼎","锭","定","订","东","冬","董","懂","动","栋","侗","恫","洞","兜","抖","斗","陡","豆","逗","都","督","犊","独","读","睹","杜","镀","度","渡","端","锻","段","缎","堆","兑","队","对","墩","敦","顿","囤","盾","遁","掇","哆","多","夺","垛","朵","跺","舵","堕","峨","鹅","俄","讹","娥","厄","扼","遏","鄂","恩","而","儿","尔","饵","洱","二","贰","发","筏","伐","乏","法","珐","藩","帆","番","翻","樊","矾","钒","繁","凡","反","返","范","贩","饭","泛","坊","芳","方","肪","房","防","仿","访","纺","放","菲","啡","飞","诽","吠","沸","芬","酚","吩","氛","分","纷","汾","粉","奋","份","忿","愤","丰","封","枫","蜂","峰","锋","风","烽","逢","冯","缝","讽","奉","凤","佛","否","夫","敷","肤","孵","扶","拂","辐","幅","符","伏","俘","服","浮","涪","福","袱","弗","甫","抚","辅","俯","釜","斧","脯","腑","府","赴","副","覆","赋","复","傅","付","阜","父","负","富","讣","附","妇","缚","咐","噶","该","改","概","盖","溉","甘","杆","柑","竿","赶","感","秆","敢","赣","冈","刚","钢","纲","岗","港","杠","篙","皋","高","膏","羔","糕","搞","镐","稿","告","哥","歌","搁","戈","鸽","胳","疙","革","葛","格","阁","隔","铬","个","各","给","根","跟","耕","更","庚","羹","埂","耿","梗","工","攻","功","恭","龚","供","躬","公","宫","弓","巩","汞","拱","贡","共","钩","勾","沟","苟","垢","构","购","够","辜","箍","估","沽","姑","鼓","古","谷","故","顾","固","瓜","剐","挂","褂","乖","拐","关","官","冠","观","管","馆","惯","灌","贯","光","广","逛","瑰","规","圭","归","龟","闺","轨","诡","癸","桂","柜","贵","刽","辊","棍","郭","国","果","裹","骸","孩","海","亥","害","酣","邯","韩","含","涵","寒","函","罕","翰","撼","捍","旱","憾","悍","汉","夯","杭","航","壕","豪","郝","好","耗","号","浩","荷","菏","核","禾","和","何","合","盒","貉","阂","河","赫","褐","鹤","贺","痕","很","亨","横","衡","恒","轰","哄","烘","虹","鸿","洪","宏","弘","红","侯","厚","候","后","呼","乎","忽","瑚","葫","蝴","湖","弧","虎","唬","护","互","沪","户","花","哗","华","猾","画","划","化","话","槐","徊","怀","淮","欢","环","桓","还","缓","换","患","唤","豢","焕","涣","宦","幻","荒","黄","磺","簧","皇","凰","惶","煌","晃","幌","恍","挥","辉","徽","恢","蛔","回","慧","卉","惠","贿","会","烩","汇","讳","诲","绘","荤","婚","魂","豁","活","伙","火","获","或","惑","霍","货","击","基","机","稽","积","箕","肌","饥","迹","激","讥","鸡","姬","绩","缉","吉","极","棘","辑","籍","集","及","急","汲","即","级","几","脊","己","蓟","技","冀","季","伎","祭","剂","悸","济","寄","计","记","既","忌","际","继","纪","嘉","枷","夹","佳","家","加","荚","贾","甲","稼","价","架","驾","嫁","歼","监","坚","尖","笺","间","兼","艰","缄","茧","检","柬","硷","拣","捡","简","俭","剪","减","荐","槛","鉴","践","见","键","箭","件","健","舰","剑","饯","渐","溅","涧","建","姜","将","浆","江","疆","蒋","桨","奖","讲","匠","酱","降","椒","礁","胶","交","郊","浇","骄","娇","搅","铰","矫","侥","狡","角","饺","缴","剿","教","酵","轿","较","窖","揭","接","皆","秸","街","阶","截","劫","节","桔","杰","捷","睫","竭","洁","结","解","姐","戒","藉","芥","界","借","介","诫","届","巾","金","今","津","襟","紧","锦","仅","谨","进","靳","晋","禁","近","烬","浸","尽","劲","荆","兢","茎","睛","晶","鲸","京","精","粳","经","井","警","景","静","境","敬","镜","径","痉","靖","竟","竞","净","炯","窘","揪","究","纠","玖","韭","久","灸","九","酒","厩","救","旧","臼","舅","咎","就","鞠","拘","狙","疽","居","驹","菊","局","咀","矩","举","沮","聚","拒","据","巨","具","距","踞","俱","句","炬","剧","捐","鹃","娟","倦","眷","卷","绢","撅","攫","抉","掘","倔","爵","觉","决","诀","绝","均","钧","军","君","峻","俊","竣","浚","郡","骏","喀","咖","开","揩","楷","凯","慨","刊","堪","勘","坎","看","康","慷","糠","抗","亢","考","靠","坷","柯","棵","磕","颗","科","壳","咳","可","刻","客","课","肯","垦","恳","吭","空","孔","控","口","扣","窟","酷","库","夸","垮","挎","跨","胯","块","侩","快","宽","款","匡","筐","框","矿","眶","旷","况","盔","岿","窥","葵","奎","魁","傀","馈","坤","昆","捆","困","括","扩","廓","阔","喇","蜡","腊","莱","来","赖","蓝","栏","篮","阑","兰","澜","谰","揽","览","缆","琅","榔","廊","郎","朗","捞","劳","牢","佬","姥","酪","烙","乐","雷","镭","蕾","磊","累","儡","垒","擂","肋","类","棱","楞","冷","梨","犁","黎","篱","离","漓","理","李","里","鲤","礼","莉","荔","吏","栗","丽","厉","励","砾","历","利","傈","例","俐","立","粒","沥","隶","力","璃","哩","俩","联","莲","连","镰","廉","怜","涟","敛","链","恋","炼","练","粮","凉","梁","粱","良","辆","量","晾","亮","谅","撩","聊","僚","疗","燎","寥","辽","撂","镣","廖","料","列","烈","劣","猎","琳","林","磷","霖","临","邻","鳞","淋","凛","赁","玲","菱","零","龄","铃","伶","羚","灵","陵","岭","领","另","令","溜","琉","榴","馏","留","刘","流","柳","六","龙","咙","笼","窿","隆","垄","拢","陇","楼","娄","搂","篓","芦","卢","庐","炉","掳","虏","鲁","麓","碌","露","路","赂","鹿","潞","禄","录","陆","吕","侣","旅","履","屡","缕","虑","律","率","滤","绿","峦","挛","孪","滦","卵","掠","略","抡","伦","仑","沦","纶","论","萝","罗","逻","锣","箩","裸","洛","骆","络","妈","玛","码","蚂","马","埋","麦","迈","脉","瞒","馒","蛮","满","蔓","曼","慢","漫","谩","芒","氓","忙","莽","猫","锚","毛","矛","卯","茂","冒","貌","贸","玫","枚","梅","酶","霉","煤","眉","媒","每","美","寐","妹","媚","门","们","萌","蒙","檬","盟","猛","梦","孟","眯","醚","靡","糜","迷","谜","弥","米","秘","觅","泌","蜜","密","幂","棉","眠","绵","冕","免","勉","娩","缅","面","苗","描","瞄","藐","秒","渺","庙","妙","蔑","民","抿","皿","敏","悯","闽","明","螟","鸣","铭","名","命","谬","摹","蘑","模","膜","磨","摩","末","墨","默","漠","陌","谋","牟","某","拇","牡","姆","母","幕","募","慕","木","目","睦","牧","穆","拿","呐","娜","纳","乃","奶","耐","奈","南","男","难","囊","淖","馁","内","嫩","能","妮","霓","倪","尼","拟","你","匿","拈","年","碾","撵","捻","念","娘","酿","鸟","聂","孽","啮","镊","涅","柠","狞","凝","宁","泞","牛","扭","钮","纽","浓","农","弄","努","女","暖","虐","挪","糯","诺","欧","鸥","殴","偶","沤","啪","帕","琶","拍","排","牌","徘","湃","派","攀","潘","盘","磐","盼","畔","判","乓","庞","旁","耪","咆","炮","跑","泡","胚","培","裴","陪","配","佩","沛","喷","砰","抨","澎","彭","蓬","棚","篷","膨","朋","鹏","捧","碰","坯","砒","霹","批","披","琵","毗","啤","疲","匹","痞","僻","譬","篇","片","飘","漂","票","瞥","拼","频","品","乒","坪","苹","萍","平","凭","评","屏","坡","泼","颇","婆","魄","粕","扑","铺","莆","葡","菩","蒲","埔","朴","圃","普","浦","谱","曝","瀑","期","栖","戚","妻","七","漆","柒","沏","其","棋","奇","歧","畦","崎","齐","旗","祈","祁","骑","起","岂","乞","企","启","契","砌","器","气","迄","汽","泣","讫","恰","洽","牵","扦","钎","千","迁","签","仟","谦","乾","黔","钱","钳","前","潜","遣","谴","堑","嵌","歉","枪","呛","羌","墙","蔷","强","橇","锹","悄","桥","瞧","乔","侨","巧","鞘","撬","翘","峭","俏","窍","且","窃","钦","侵","亲","秦","琴","勤","芹","擒","寝","沁","青","轻","卿","清","擎","晴","氰","情","请","庆","琼","秋","丘","邱","球","求","酋","泅","趋","区","曲","躯","屈","驱","渠","取","娶","龋","趣","去","圈","颧","权","泉","全","痊","犬","券","劝","却","鹊","榷","确","雀","群","然","燃","冉","染","瓤","壤","攘","让","饶","扰","绕","惹","热","壬","仁","人","忍","韧","任","认","刃","妊","纫","仍","日","戎","茸","蓉","荣","融","熔","溶","容","绒","冗","柔","茹","蠕","儒","孺","如","汝","入","软","阮","蕊","瑞","锐","闰","润","若","洒","萨","鳃","赛","三","叁","伞","散","桑","嗓","搔","骚","嫂","瑟","色","森","僧","莎","砂","刹","沙","纱","筛","晒","珊","杉","山","删","煽","闪","陕","擅","赡","膳","善","汕","扇","缮","墒","伤","商","赏","晌","上","尚","裳","梢","捎","稍","烧","芍","韶","少","哨","邵","绍","奢","舍","赦","摄","射","慑","涉","社","设","申","呻","伸","身","深","娠","绅","神","沈","审","婶","甚","慎","声","生","甥","升","绳","省","盛","剩","胜","圣","师","狮","施","诗","十","石","拾","时","食","蚀","实","识","史","矢","使","驶","始","式","示","士","世","柿","事","拭","誓","逝","势","是","嗜","噬","适","仕","侍","释","饰","氏","市","恃","室","视","试","收","手","首","守","寿","授","售","受","枢","梳","殊","抒","叔","舒","淑","疏","书","赎","孰","熟","薯","暑","曙","署","蜀","黍","属","术","述","树","束","戍","竖","墅","庶","数","漱","恕","耍","帅","拴","霜","双","爽","水","吮","瞬","顺","舜","说","硕","朔","烁","斯","撕","嘶","思","私","司","丝","肆","寺","嗣","四","伺","似","饲","巳","松","耸","怂","颂","送","宋","讼","诵","搜","艘","擞","嗽","苏","酥","素","速","粟","僳","塑","溯","宿","诉","肃","算","虽","隋","随","绥","岁","穗","遂","隧","孙","笋","蓑","梭","锁","所","他","它","她","塔","獭","挞","蹋","胎","苔","台","泰","酞","太","态","汰","坍","摊","滩","檀","潭","谭","谈","坦","袒","碳","探","叹","炭","汤","塘","搪","堂","棠","膛","唐","糖","倘","淌","趟","烫","涛","滔","绦","桃","淘","陶","讨","套","特","藤","腾","誊","梯","剔","题","啼","体","替","嚏","惕","剃","屉","天","添","填","田","甜","恬","腆","条","迢","眺","跳","贴","铁","帖","厅","听","汀","廷","停","亭","庭","挺","艇","通","桐","瞳","同","铜","彤","童","捅","筒","统","投","透","凸","突","图","徒","途","土","兔","湍","团","蜕","褪","吞","屯","托","鸵","陀","驼","椭","妥","拓","蛙","洼","娃","瓦","外","豌","弯","湾","玩","顽","丸","完","挽","晚","皖","惋","宛","婉","万","汪","王","枉","网","往","旺","望","忘","威","巍","微","危","韦","违","桅","围","唯","惟","为","潍","维","苇","委","伟","纬","未","蔚","味","畏","魏","位","渭","谓","尉","慰","卫","温","文","闻","纹","吻","稳","紊","问","嗡","翁","挝","蜗","涡","窝","我","斡","卧","握","沃","乌","屋","芜","梧","吾","吴","毋","武","五","捂","午","舞","伍","侮","坞","戊","雾","晤","物","务","悟","误","昔","熙","析","西","矽","晰","嘻","牺","稀","息","希","悉","夕","惜","熄","溪","汐","犀","檄","袭","习","媳","喜","铣","洗","系","隙","戏","细","虾","匣","霞","辖","暇","峡","侠","狭","下","厦","夏","掀","锨","先","仙","鲜","纤","贤","衔","舷","闲","弦","嫌","显","险","现","献","县","馅","羡","宪","限","线","相","厢","镶","香","箱","襄","湘","乡","翔","祥","详","想","响","享","项","巷","橡","像","向","象","萧","硝","霄","哮","销","消","宵","淆","晓","小","孝","校","肖","啸","笑","效","楔","些","歇","协","携","谐","写","械","卸","蟹","懈","谢","屑","薪","芯","欣","辛","新","忻","心","信","衅","星","惺","兴","型","形","邢","行","醒","幸","杏","性","姓","兄","匈","汹","雄","熊","修","嗅","锈","秀","袖","绣","墟","戌","需","虚","嘘","徐","许","蓄","酗","叙","旭","序","恤","絮","婿","绪","续","轩","宣","悬","旋","玄","选","眩","绚","薛","学","穴","雪","勋","循","旬","询","寻","驯","巡","汛","训","讯","逊","迅","压","押","鸦","鸭","丫","芽","蚜","崖","衙","涯","雅","亚","讶","焉","阉","烟","淹","盐","严","研","蜒","岩","延","言","颜","阎","炎","沿","奄","掩","衍","演","艳","堰","燕","砚","雁","唁","彦","焰","宴","谚","验","央","鸯","秧","杨","扬","佯","羊","洋","阳","仰","养","样","漾","邀","瑶","摇","尧","遥","窑","谣","姚","咬","舀","药","要","耀","椰","噎","耶","爷","野","冶","也","页","掖","业","叶","曳","夜","液","一","壹","医","揖","依","伊","衣","颐","夷","移","仪","疑","沂","宜","姨","彝","椅","倚","已","乙","矣","以","艺","抑","易","邑","屹","亿","役","臆","逸","肄","亦","裔","意","毅","忆","义","益","溢","诣","议","谊","译","异","翼","翌","绎","茵","荫","因","殷","音","姻","吟","银","寅","饮","尹","引","隐","印","英","樱","婴","鹰","应","缨","莹","萤","营","荧","迎","赢","盈","影","颖","映","拥","臃","痈","雍","踊","蛹","咏","泳","涌","永","恿","勇","用","幽","优","悠","尤","由","邮","犹","油","游","酉","有","友","右","佑","釉","诱","又","幼","迂","于","盂","榆","虞","舆","余","俞","逾","鱼","愉","渝","渔","隅","予","娱","雨","与","屿","禹","宇","语","羽","玉","域","芋","吁","遇","喻","峪","御","愈","欲","育","誉","浴","寓","裕","预","豫","驭","鸳","渊","冤","元","垣","袁","原","援","辕","园","员","圆","源","缘","远","苑","愿","院","曰","约","越","跃","钥","岳","粤","月","悦","阅","耘","云","郧","匀","陨","允","运","蕴","酝","晕","韵","孕","匝","栽","哉","载","再","在","攒","暂","赞","赃","遭","藻","枣","早","澡","噪","造","皂","责","择","则","增","曾","赠","扎","喳","札","轧","铡","闸","眨","栅","乍","摘","斋","宅","寨","瞻","毡","詹","粘","沾","盏","辗","崭","展","蘸","栈","占","战","站","湛","绽","樟","章","彰","漳","涨","杖","丈","帐","仗","瘴","招","昭","找","赵","照","罩","兆","肇","召","遮","哲","蛰","辙","者","蔗","浙","珍","斟","真","甄","砧","臻","贞","针","侦","诊","震","振","镇","阵","挣","睁","征","狰","争","怔","整","拯","正","政","帧","症","郑","证","芝","枝","支","吱","蜘","知","肢","脂","汁","之","织","职","直","植","殖","执","值","侄","址","止","只","旨","纸","志","挚","至","致","置","帜","峙","制","智","秩","稚","质","炙","治","窒","中","盅","忠","钟","衷","终","种","重","仲","众","舟","周","州","洲","诌","粥","宙","昼","骤","珠","株","蛛","朱","诸","诛","逐","竹","烛","拄","瞩","嘱","主","著","柱","助","蛀","贮","铸","筑","住","注","祝","驻","专","砖","转","撰","赚","篆","桩","庄","装","妆","壮","状","椎","锥","追","赘","缀","谆","准","捉","卓","桌","琢","茁","酌","啄","灼","兹","咨","资","姿","滋","孜","紫","仔","籽","子","自","渍","字","鬃","棕","踪","宗","综","总","纵","邹","走","奏","揍","足","卒","族","祖","组","纂","醉","最","尊","遵","左","佐","柞","做","作","坐","座","玥","瑾","瑜","璇","琪","琰","琛","璟","璨","珺","珀","玳","珈","珲","瑛","玮","珏","珉","珹","珩","珝","玘","玑","玚","琀","珵","琸","琮","琬","琚","璀","璋","璎","璐","璞","璧","瓒","玙","珦","琇","瑨","璆","璈","璥","璪","璯","璱","璲","瀚","潇","沐","洵","洺","洧","洄","洌","洹","洇","浍","洮","浔","浈","浛","浞","浠","浡","浤","浥","浪","涂","涓","涔","淅","淇","淙","淞","凌","浅","淼","渌","渚","渥","渲","湄","湟","湫","湮","溟","溥","滂","滕","滢","漪","潋","泽","澧","瀛","昊","昱","晏","昕","曦","曜","晟","暄","晖","旸","昀","旻","旼","昇","晔","晗","晞","昴","昶","煜","烨","炜","煦","煊","熠","熹","炫","焓","茗","芷","芸","茜","萱","薇","蕙","筱","筠","笙","箫","芙","芡","芩","苜","苡","苣","茅","茉","荀","荃","草","荏","荞","荟","荠","荥","荨","荪","莅","莓","莘","莞","菁","菅","菖","菘","菡","萃","萏","萦","落","葆","葩","葭","蒸","蓊","蓓","蕃","薰","藏","藕","藜","藿","蘅","梓","楠","榕","榛","槿","橘","樾","楹","栩","桢","棣","楒","榭","樵","柚","桦","梵","妤","姝","妍","娴","婕","婧","婵","媛","嫣","婷","嫦","嬉","嬗","娆","妩","姗","姣","娅","娉","袅","婀","绮","绫","绯","绛","缦","缤","缥","缈","钰","铄","铮","铠","锡","钊","钏","钗","铿","嵘","岑","岱","嵩","岚","岷","岍","岐","岘","岫","岬","岵","峋","峒","峤","峥","翊","翎","骁","骞","鸢","莺","麟","麒","鸾","鹓","鹦","霏","雯","霁","霆","雩","雳","霭","霰","宸","睿","谧","奕","弈","弢","徵","衢","怡"],"neutral":["清","风","明","月","星","辰","云","霞","霜","雪","露","雾","溪","涧","泉","潭","渊","澄","澈","澜","沧","海","洲","汀","渚","莲","荷","兰","芝","竹","筱","筠","笙","箫","琴","瑟","筝","笛","墨","砚","书","画","诗","韵","词","赋","雅","颂","幽","静","谧","宁","安","曦","晨","晓","昕","昱","晏","昭","晖","昀","曜","朗","朔","望","暮","宵","夜","宇","宙","轩","逸","玄","素","青","苍","碧","翠","黛","朱","丹","彤","绯","绛","紫","绮","锦","康","平","泰","和","祥","瑞","吉","庆","福","禄","寿","喜","净","致","温","润","思","齐","远","景","行","怀","瑾","握","瑜","知","合","一","博","笃","志","谦","光","沛","然","浩","悠","欣","怡","卓","焕","蔚","斐","诺","沐","宸","白","言","蹊","意","晚","舟","念","欢","瑶","染","千","寻","野","舒","扶","摇","许","辞","镜","南","乔","北","棠","瓷","惊","蛰","谷","雨","芒","种","小","满","立","夏","初","晴","未","央","长","乐","永","华","承","泽","允","礼","珩","聆","听","枕","逐","踏","梅","林","深","见","鹿","时","微","凉","轻","嘉","木","禾","诚","年","源","越","川","泊","简","叙","衡","之","慕","新","秋","子","涵","若","水","汐","玉","羽","翎","翊","翔","逍","遥","自","缓","尘","烟","疏","影","归","渡","桥","柳","杨","松","柏","枫","梧","桐","梨","桃","杏","桂","檀","樱","槐","榆","山","岭","岳","峰","岑","岱","嵩","岩","岫","峡","石","璇","琪","琳","琛","琰","璟","璨","珺","琥","珀","琉","璃","翡","珠","玑","璧","瑛","玮","珏","琼"],"curated":["清","风","明","月","星","辰","云","霞","霜","雪","露","雾","溪","涧","泉","潭","渊","澄","澈","澜","沧","海","洲","汀","渚","莲","荷","兰","芝","竹","筱","筠","笙","箫","琴","瑟","筝","笛","墨","砚","书","画","诗","韵","词","赋","雅","颂","幽","静","谧","宁","安","曦","晨","晓","昕","昱","晏","昭","晖","昀","曜","朗","朔","望","暮","宵","夜","宇","宙","轩","逸","玄","素","青","苍","碧","翠","黛","朱","丹","彤","绯","绛","紫","绮","锦","康","平","泰","和","祥","瑞","吉","庆","福","禄","寿","喜","净","致","温","润","思","齐","远","景","行","怀","瑾","握","瑜","知","合","一","博","笃","志","谦","光","沛","然","浩","悠","欣","怡","卓","焕","蔚","斐","诺","沐","宸","白","言","蹊","意","晚","舟","念","欢","瑶","染","千","寻","野","舒","扶","摇","许","辞","镜","南","乔","北","棠","瓷","惊","蛰","谷","雨","芒","种","小","满","立","夏","初","晴","未","央","长","乐","永","华","承","泽","允","礼","珩","聆","听","枕","逐","踏","梅","林","深","见","鹿","时","微","凉","轻","嘉","木","禾","诚","年","源","越","川","泊","简","叙","衡","之","慕","新","秋","子","涵","若","水","汐","玉","羽","翎","翊","翔","逍","遥","自","缓","尘","烟","疏","影","归","渡","桥","柳","杨","松","柏","枫","梧","桐","梨","桃","杏","桂","檀","樱","槐","榆","山","岭","岳","峰","岑","岱","嵩","岩","岫","峡","石","璇","琪","琳","琛","琰","璟","璨","珺","琥","珀","琉","璃","翡","珠","玑","璧","瑛","玮","珏","琼","江","岚","菱","荇","芷","蕙","薇","茗","茉","莉","萱","苏","芸","菲","菁","蓉","蕊","蕾","薰","绫","罗","鸿","鹏","鹤","鸾","鸢","莺","燕","凤","麟","翱","寒","暗","香","浮","沉","台","阆","苑","蓬","莱","溟","凌","霄","霓","裳","照","西","东","篱","洛","阳","姑","金","陵","临","衫","衣","手","流","狂","吟","浅","笑","嫣","婉","约","翩","跹","氤","氲","缥","缈","朦","胧","潋","滟","粼","霏","绵","盈","脉","皎","雷","电","冰","虹","日","天","地","乾","坤","昼","昏","春","冬","节","气","令","河","湖","池","浦","湾","岛","屿","滩","岸","浪","涛","潮","波","漪","涟","洪","潇","瀚","崖","洞","嵘","屹","峨","崎","峭","峻","崇","巍","砂","银","铜","铁","锡","铭","钰","锐","铮","钧","钢","晶","钻","珊","瑚","玛","瑙","珍","宝","森","菊","李","枣","栗","桑","楠","樟","杉","榕","桦","椿","橘","橙","柠","柚","花","草","芳","芬","英","茂","荣","蓝","萌","芽","叶","枝","根","果","籽","实","葵","茜","鸟","兽","鱼","龙","麒","鹰","隼","雕","雀","鸥","鹭","鸽","雁","凰","虎","豹","熊","狮","象","马","牛","羊","骏","骁","鲸","鲲","蝶","蝉","田","园","原","绿","沃","土","丘","盆","高","坡","径","途","路","帆","航","红","黄","黑","灰","粉","赤","皓","皑","飞","宏","哲","恒","熙","奕","霖","鸣","凯","豪","睿","昂","硕","腾","毅","程","添","城","赫","树","佑","懿","杰","辉","耀","语","俊","驰","楷","洋","凡","梓","妍","柔","婷","洁","悦","茹","颖","雯","伊","艺","慈","绣"],"poetic":["清","风","明","月","烟","雨","江","南","星","辰","云","霞","霜","雪","露","雾","岚","溪","涧","泉","潭","渊","澄","澈","澜","沧","海","洲","汀","渚","莲","荷","菱","荇","芷","若","兰","芝","蕙","薇","茗","茉","莉","萱","苏","芸","菲","菁","蓉","蕊","蕾","薰","竹","筱","筠","笙","箫","琴","瑟","筝","笛","墨","砚","书","画","诗","韵","词","赋","雅","颂","幽","静","谧","宁","安","曦","晨","晓","昕","昱","晏","昭","晖","昀","曜","朗","朔","望","暮","宵","夜","宇","宙","轩","逸","玄","素","青","苍","碧","翠","黛","朱","丹","彤","绯","绛","紫","绮","绫","罗","锦","鸿","鹏","鹤","鸾","鸢","莺","燕","凤","麟","羽","翎","翊","翱","翔","逍","遥","悠","然","自","思","慕","怀","念","舒","缓","温","润","谦","和","尘","寒","疏","影","暗","香","浮","沉","归","舟","渡","桥","柳","杨","松","柏","梅","枫","梧","桐","梨","桃","杏","桂","棠","檀","樱","槐","榆","林","山","川","岭","岳","峰","岑","岱","嵩","岩","岫","峡","谷","石","玉","瑶","瑾","瑜","璇","琪","琳","琛","琰","瑞","璟","璨","珺","琥","珀","琉","璃","翡","珠","玑","璧","瑛","玮","珩","珏","琼","台","阆","苑","蓬","莱","溟","扶","摇","凌","霄","霓","裳","辞","镜","聆","听","晚","照","初","见","北","西","东","篱","长","洛","阳","姑","金","陵","临","衫","白","衣","手","流","年","华","微","凉","轻","狂","吟","浅","笑","嫣","婉","约","翩","跹","氤","氲","缥","缈","朦","胧","潋","滟","粼","霏","绵","盈","脉","皎"],"nature":["山","水","风","雨","雷","电","云","霞","霜","雪","雾","露","冰","虹","霓","日","月","星","辰","天","地","乾","坤","昼","夜","晨","昏","晓","暮","春","秋","冬","夏","节","气","时","令","江","河","湖","海","溪","涧","泉","潭","渊","池","泽","浦","湾","洲","岛","屿","滩","岸","浪","涛","潮","汐","波","澜","漪","涟","洪","沛","沐","洛","潇","瀚","澈","澄","碧","清","岳","岭","峰","崖","岩","谷","洞","峡","岫","岑","岱","嵩","嵘","屹","峨","崎","峭","峻","崇","巍","石","砂","玉","瑶","瑾","瑜","璇","琪","琳","琰","琛","瑞","璟","璨","金","银","铜","铁","锡","铭","钰","锦","锐","铮","钧","钢","晶","钻","珀","琉","璃","琥","翡","翠","珊","瑚","玛","瑙","珍","珠","宝","木","林","森","松","柏","梅","兰","竹","菊","桃","李","杏","梨","枣","栗","桂","枫","柳","杨","桑","桐","槐","榆","楠","樟","杉","榕","桦","椿","棠","梧","樱","橘","橙","柠","柚","花","草","芳","菲","芬","英","茂","荣","蔚","蓝","苏","萌","芽","叶","枝","根","果","籽","实","莲","荷","菱","葵","芝","芷","若","芸","茜","萱","薇","蕙","茉","莉","蓉","蕊","蕾","鸟","兽","鱼","龙","凤","麟","麒","鹤","鸿","鹏","鹰","隼","雕","燕","雀","莺","鸥","鹭","鸽","雁","鸢","凰","鸾","虎","豹","熊","狮","象","鹿","马","牛","羊","骏","骁","鲸","鲲","蝶","蝉","田","园","原","野","绿","沃","土","丘","陵","盆","高","平","川","坡","径","途","蹊","路","桥","舟","帆","航","红","黄","青","紫","黑","白","灰","粉","赤","朱","丹","彤","绯","绛","苍","黛","墨","玄","素","皓","皎","皑"],"male_all":["峻","朗","大","气","轩","昂","沉","稳","宏","伟","博","浩","瀚","雄","壮","豪","迈","英","勇","刚","毅","坚","强","果","敢","决","明","智","睿","哲","学","多","才","俊","杰","宇","宸","逸","昊","昱","晟","曦","曜","昆","昇","昌","朔","朝","煜","烨","炜","煦","煊","烁","熠","煌","熙","铭","锐","铮","钧","钦","铠","锋","锦","岳","嵘","屹","岑","岱","嵩","岩","峰","崇","崎","巍","峨","川","江","河","海","涛","潮","澎","湃","渊","深","重","泰","山","北","斗","擎","天","柱","石","砥","鸿","鹏","鹤","鹰","隼","雕","骁","骞","骏","驰","骋","腾","飞","翔","翱","翊","翎","麟","麒","龙","虎","豹","狮","象","威","武","风","然","正","乾","坤","玄","黄","勋","功","业","绩","成","建","康","宁","安","邦","定","国","兴","盛","隆","繁","荣","富","华","贵","显","赫","耀","祖","光","宗","承","启","继","弘","扬","开","拓","振","奋","励","志","勤","勉","笃","行","致","远","超","群","绝","伦","卓","越","凡","出","领","统","帅","将","相","王","侯","伯","仲","叔","季","君","子","士","儒","雅","信","义","忠","孝","仁","德","礼","廉","谦","逊","诚","实","直","公","严","清","高","洁","向","理","想","抱","负","怀","格","局","视","野","见","剑","戈","矛","盾","甲","征","战","凯","旋","捷","报","频","传","雷","霆","万","云","际","会","星","火","燎","原","披","荆","棘","乘","一","帆","顺","柏","松","杉","楠","楷","榕","樟","桦","栋","梁","材","器","铁","钢","金","磐","壁","垒","长","城","关","要","镇","守","边","疆","卫","护","民","震","四","方","吞","力","兮","善","百","顶","立","略","图","沧","桑","峥","岁","月","凛","冽","铿","锵","鸣","奕","炳","蔚","焕","发","勃","生","机","沛","充","盈","荡","劲","苍","挺","矗","辽","阔","宽","广","厚","坦","磊","阿","炽","烈","灼","热","炎","阳","日","旭","东","升","喷","芒","丈","璀","璨","辉","灿","猛","御","鼎","尊","皇","衡","峙","渟","厉","势","竹","当","所","靡","挡","润","陌","上","人","世","双","书","文","度","树","临","墨","涵","瑜","瞻","敬","硕","辰","斌","彬","景","彦","澜","修","策","翰","齐","谨","澄","铄","湛","和","言","蹊","澈","昭","午","希","之","允","执","恒","诺","初","瑾","舟","谷","素","晏","殊","辞","恩","运","知","许","节","微","白","新","夏","秋","冬","春","遇","南","斯","年","源","林","枫","泊","简","健","止","砚","池","叙","慕","青","霖","廷","嘉","木","懿","佑","禾","瑞","平","庆","溟","扶","摇","霄","挂","济","有","鱼","鲲","展","翅","九","里","仙","太","居","坡","词","客","稼","情","放","翁","马","冰","醉","灯","看","梦","回","角","连","营","州","八","荒","六","合","绣","烽","烟","封","胥","衣","涯","漠","寒","雪","骑","逐","鹿","中","问","下","洛","苏","陵","幽","凉","门","雁","阁","函","潼","朱","凰","饕","餮","睚","眦","螭","吻","狻","猊","椒","祝","融","共","工","蓐","收","句","坎","离","巽","艮","兑","极","仪","卦","枢","玑","权","紫","市","羽","夜","流","水","听","霜","晓","归","影","镜","谢","兰","亭","曲","羲","右","军","司","霍","去","辛","祥","陆","游","萧","疏","羁","达","潇","洒","倜","傥","侠","湖","刀","快","意","仇","笑","傲","穹","渤","潋","滟","渺","波","色","空","汉","银","岭","悬","崖","峭","千","壑","叠","嶂","层","峦","葱","古","参","虬","枝","菊","航","晨","沐","程","添","语","洲","洋","保","本","标","滨","兵","丙","秉","仓","常","彻","臣","忱","创","醇","聪","代","丹","旦","道","登","迪","典","电","都","端","段","敦","斐","丰","奉","佛","夫","福","辅","赋","岗","纲","港","歌","根","更","耕","弓","攻","宫","恭","巩","贡","固","观","冠","管","贯","规","圭","含","号","横","洪","虹","呼","户","淮","欢","慧","魂","活","基","吉","级","集","籍","纪","技","既","寄","加","佳","家","间","兼","监","舰","渐","鉴","键","讲","奖","匠","降","交","骄","胶","教","阶","接","结","解","介","界","今","津","紧","进","近","晋","京","经","晶","精","井","警","净","径","竞","境","静","久","酒","驹","举","矩","巨","具","剧","据","聚","觉","均","刊","堪","慷","考","科","课","肯","孔","库","款","匡","况","矿","来","莱","赖","蓝","劳","牢","乐","冷","黎","李","鲤","历","丽","利","例","联","练","炼","链","良","粮","亮","谅","量","灵","铃","令","刘","留","楼","卢","鲁","录","禄","路","旅","律","率","绿","论","麦","满","漫","忙","茂","冒","贸","枚","萌","盟","蒙","孟","弥","迷","米","秘","密","棉","面","苗","秒","敏","名","命","模","默","谋","目","牧","穆","男","能","尼","念","凝","牛","农","欧","攀","盘","判","盼","庞","旁","炮","陪","培","配","朋","棚","蓬","批","篇","飘","票","拼","品","评","凭","屏","朴","浦","普","谱","七","期","其","奇","祈","棋","旗","企","起","契","恰","牵","签","前","钱","潜","墙","乔","侨","桥","亲","琴","轻","晴","请","丘","邱","求","球","区","屈","渠","趣","圈","全","泉","确","鹊","燃","让","饶","忍","认","任","刃","韧","容","溶","入","软","赛","三","散","森","僧","沙","闪","陕","伤","商","赏","尚","少","绍","舍","设","社","申","伸","身","神","审","慎","声","胜","绳","省","圣","师","诗","施","十","时","识","史","使","氏","示","式","事","侍","试","饰","室","适","释","手","首","寿","受","抒","舒","熟","暑","署","属","术","束","述","竖","数","爽","说","丝","私","思","寺","宋","诵","速","宿","算","随","穗","孙","锁","塔","台","态","谈","潭","谭","探","汤","唐","堂","陶","特","梯","题","体","田","厅","庭","停","艇","通","同","桐","铜","童","途","土","团","屯","托","外","弯","丸","完","玩","挽","晚","汪","网","望","危","为","围","唯","惟","维","纬","未","位","味","慰","闻","屋","吴","梧","五","伍","务","物","悟","雾","夕","西","昔","析","息","悉","惜","稀","溪","习","洗","喜","戏","系","峡","霞","厦","先","鲜","闲","弦","险","现","县","限","线","宪","献","乡","香","箱","湘","详","享","响","巷","项","像","消","宵","小","校","效","协","谐","携","写","欣","薪","芯","形","醒","幸","性","熊","虚","需","徐","序","绪","续","宣","选","寻","巡","询","循","训","讯","迅","亚","延","沿","研","盐","颜","演","宴","艳","焰","央","羊","杨","仰","养","样","遥","爷","冶","叶","液","伊","医","依","宜","移","乙","亿","艺","议","亦","异","役","译","易","益","谊","溢","翼","因","音","姻","引","隐","印","迎","赢","映","永","咏","泳","涌","用","优","悠","尤","由","邮","友","幼","于","予","余","娱","渔","愉","与","雨","育","预","域","欲","喻","裕","愈","誉","元","园","员","圆","援","缘","院","愿","悦","阅","跃","匀","韵","蕴","载","赞","早","枣","责","择","则","增","赠","占","站","栈","章","彰","涨","招","兆","赵","照","浙","真","针","阵","争","整","证","郑","政","值","职","植","殖","旨","纸","至","制","治","质","秩","置","终","钟","周","昼","株","诸","烛","主","助","注","驻","著","筑","铸","专","砖","转","庄","状","追","准","桌","资","姿","滋","字","自","综","棕","踪","总","纵","奏","足","族","最","遵","左","作","座"],"male_strong":["峻","朗","大","气","轩","昂","沉","稳","宏","伟","博","浩","瀚","雄","壮","豪","迈","英","勇","刚","毅","坚","强","果","敢","决","断","明","智","睿","哲","学","多","才","俊","杰","宇","宸","逸","泽","昊","昱","晟","曦","曜","昆","昇","昌","朔","朝","煜","烨","炜","煦","煊","烁","熠","煌","熙","铭","锐","铮","钧","钦","铠","锋","锦","岳","嵘","屹","岑","岱","嵩","岩","峰","崇","崎","巍","峨","川","江","河","海","涛","浪","潮","澎","湃","渊","深","重","泰","山","北","斗","擎","天","柱","石","砥","鸿","鹏","鹤","鹰","隼","雕","骁","骞","骏","驰","骋","腾","飞","翔","翱","翊","翎","麟","麒","龙","虎","豹","狮","象","威","武","风","然","正","乾","坤","地","玄","黄","勋","功","业","绩","成","建","康","宁","安","邦","定","国","兴","盛","隆","繁","荣","富","华","贵","显","赫","耀","祖","光","宗","承","启","继","弘","扬","开","拓","振","奋","励","志","勤","勉","笃","行","致","远","超","群","绝","伦","卓","越","非","凡","出","领","袖","统","帅","将","相","王","侯","伯","仲","叔","季","君","子","贤","士","儒","雅","信","义","忠","孝","仁","德","礼","廉","耻","谦","逊","诚","实","直","公","严","清","高","洁","向","理","想","抱","负","胸","怀","格","局","视","野","见","剑","戈","矛","盾","甲","征","战","凯","旋","捷","报","频","传","雷","霆","万","云","际","会","星","火","燎","原","披","荆","斩","棘","乘","破","一","帆","顺","柏","松","杉","楠","楷","榕","樟","桦","栋","梁","材","器","铁","钢","金","磐","壁","垒","长","城","关","隘","要","塞","镇","守","边","疆","卫","护","民","凌","震","四","方","吞","力","拔","兮","善","百","折","不","挠","顶","立","略","图","霸","沧","桑","峥","岁","月","凛","冽","铿","锵","鸣","奕","炳","蔚","焕","发","勃","生","机","沛","充","盈","荡","劲","苍","挺","矗","浑","茫","辽","阔","宽","广","厚","坦","磊","落","阿","炽","烈","灼","热","炎","阳","日","旭","东","升","喷","薄","芒","丈","眼","璀","璨","辉","灿","烂","猛","御","鼎","尊","皇","衡","峙","渟","厉","势","如","竹","可","当","所","靡","挡"],"male_gentleman":["温","润","如","玉","谦","君","子","清","风","朗","月","陌","上","人","公","世","无","双","书","生","文","雅","儒","度","翩","树","临","墨","轩","昂","涵","瑜","瞻","敬","渊","骞","铭","豪","睿","硕","辰","安","宁","博","明","昊","斌","杰","涛","瀚","彬","景","彦","澜","锦","修","策","翰","远","齐","竹","德","谨","诚","然","行","曜","澄","逸","焕","铄","湛","和","言","蹊","澈","深","昭","礼","信","午","希","之","允","执","泽","恒","诺","初","怀","瑾","仁","川","舟","谷","素","晏","殊","辞","承","宇","恩","志","运","知","许","节","非","微","白","新","夏","秋","冬","春","遇","衡","南","北","斯","年","越","源","林","蔚","枫","致","泊","简","健","止","砚","池","叙","山","阳","慕","青","霖","哲","廷","嘉","木","懿","佑","禾","瑞","平","庆","荣","勋"],"male_ancient":["沧","溟","扶","摇","凌","霄","长","风","破","浪","直","挂","云","帆","济","海","北","冥","有","鱼","鲲","鹏","展","翅","九","万","里","上","青","志","莲","剑","仙","太","白","居","士","东","坡","词","客","稼","轩","豪","情","放","翁","铁","马","冰","河","醉","挑","灯","看","梦","回","吹","角","连","营","州","四","八","荒","六","合","山","锦","绣","江","烽","火","狼","烟","金","戈","气","吞","如","虎","封","胥","玄","衣","墨","发","天","涯","孤","鸿","大","漠","落","日","朔","寒","雪","骑","踏","逐","鹿","中","原","问","鼎","下","安","洛","阳","姑","苏","陵","咸","临","幽","燕","方","凉","玉","门","关","雁","庸","阁","函","谷","潼","苍","龙","朱","雀","武","麒","麟","凤","凰","饕","餮","睚","眦","螭","吻","狻","猊","椒","图","祝","融","共","工","蓐","收","句","芒","乾","坤","坎","离","震","巽","艮","兑","极","两","仪","象","卦","枢","璇","玑","权","衡","开","光","紫","微","市","羽","夜","惊","流","断","水","听","霜","晓","暮","沉","舟","归","松","竹","影","鹤","鸣","辞","镜","谢","兰","亭","曲","羲","之","右","军","衫","磊","司","相","霍","去","病","卫","辛","弃","疾","岳","飞","文","祥","陆","游","萧","然","疏","狂","不","羁","达","潇","洒","倜","傥","才","俊","侠","湖","刀","快","意","恩","仇","笑","傲","穹","渤","澜","渊","澄","潋","滟","浩","渺","波","一","色","空","星","汉","灿","烂","银","明","月","出","峻","岭","崇","悬","崖","峭","壁","千","岩","壑","叠","嶂","层","峦","翠","郁","葱","古","木","参","干","虬","枝","梅","菊"],"male_modern":["宇","轩","浩","泽","宸","博","航","星","晨","明","翔","飞","宏","天","涵","哲","恒","沐","阳","风","白","川","言","辰","林","清","然","之","谦","远","熙","奕","铭","霖","帆","鸣","安","诚","凯","子","豪","睿","墨","昂","渊","宁","硕","腾","毅","瑜","瀚","瑞","峰","涛","雪","锦","程","书","添","年","华","城","荣","鸿","骏","赫","嘉","禾","树","佑","懿","杰","辉","朗","河","海","野","耀","语","洲","源","越","俊","驰","逸","楷","洋","一","诺","凡"],"female_all":["婉","娴","静","雅","柔","淑","贤","惠","敏","慧","聪","颖","灵","秀","清","纯","洁","白","素","淡","恬","谧","宁","安","和","顺","怡","悦","欣","喜","乐","欢","笑","颜","容","姿","仪","妍","妤","姝","娜","娟","娥","婷","媚","媛","嫣","妙","妮","姗","姣","娅","娇","娆","妩","曼","舞","轻","盈","翩","跹","纤","细","绵","软","温","润","甜","美","芬","芳","知","书","达","理","良","恭","俭","端","庄","丽","蕙","质","兰","心","冰","玉","出","水","芙","蓉","亭","立","楚","动","人","好","雯","瑶","琪","茹","蕾","萱","初","月","如","莹","兮","晴","儿","瑜","凝","若","秋","涵","韵","琴","画","语","墨","影","香","佳","音","琳","艺","思","嘉","梦","雨","菲","诗","曦","彤","云","雪","溪","微","汐","然","露","活","泼","俏","可","爱","萌","元","气","满","明","灿","朝","蓬","勃","靥","花","眉","弯","巧","倩","馨","伊","艾","沁","悠","蜜","果","柚","橙","桃","樱","杏","梨","莓","荔","小","暑","寒","星","鹿","鱼","鸟","燕","莺","蝶","猫","兔","芽","朵","糖","米","豆","泡","暖","依","染","念","朗","畅","歌","铃","笛","目","空","天","川","岚","阳","风","荷","莲","薇","茗","竹","铛","银","霜","泉","梅","冷","傲","绝","仙","貌","肌","姑","射","子","广","嫦","洛","神","宓","妃","波","步","罗","生","松","间","照","上","流","山","新","后","晚","来","疏","横","浮","黄","江","南","青","瓷","蛰","谷","芒","种","降","冬","至","春","夏","分","未","央","长","永","澜","晏","昭","华","景","锦","瑟","年","似","岁","望","舒","扶","摇","许","辞","镜","乔","北","棠","衣","手","抚","红","添","绿","绮","高","黛","宝","钗","湘","探","惜","卿","袭","紫","鹃","菱","翠","缕","雁","碧","痕","纹","麝","檀","芷","龙","女","曲","蓝","凤","凰","阿","朱","木","钟","程","袁","想","裳","拂","槛","浓","群","见","会","向","台","下","逢","一","枝","艳","沉","闭","城","色","眸","皓","柳","叶","菊","芸","茜","霓","羽","霄","池","阆","苑","莱","瀛","洲","方","丈","昆","仑","苏","金","陵","临","浔","潇","洞","庭","太","湖","潋","滟","氤","氲","缥","缈","朦","胧","凉","幽","约","璃","茉","珠","琼","瑾","璇","梓","桐","诺","沐","慈","之","意","漪","涟","辰","绣","百","柏","班","贝","彩","采","苍","岑","婵","晨","澄","丹","迪","典","丁","峨","恩","尔","帆","凡","枫","福","馥","改","甘","格","环","幻","卉","绘","荟","汇","机","姬","奇","家","简","姜","婕","津","境","净","九","橘","绢","决","离","黎","礼","励","粒","连","怜","联","恋","链","亮","谅","辽","林","令","留","六","卢","芦","鲁","陆","禄","路","旅","律","伦","论","萝","玛","慢","漫","毛","媒","每","妹","门","蒙","孟","弥","迷","秘","棉","眠","免","勉","面","苗","庙","名","鸣","命","漠","默","慕","乃","耐","楠","尼","拟","娘","欧","盼","庞","培","佩","配","朋","飘","漂","票","品","平","评","苹","屏","朴","浦","普","谱","七","栖","期","齐","其","祈","棋","旗","企","启","起","契","器","恰","牵","谦","签","前","钱","潜","亲","芹","勤","情","庆","丘","邱","求","球","区","渠","趣","圈","全","雀","确","鹊","燃","让","饶","热","仁","忍","认","任","韧","日","荣","绒","溶","融","儒","入","瑞","萨","赛","三","散","桑","森","沙","杉","珊","闪","陕","善","商","赏","尚","梢","少","绍","舍","设","申","伸","身","深","审","慎","升","声","胜","绳","省","圣","盛","师","施","十","时","识","实","史","使","世","市","示","式","事","侍","势","视","试","饰","室","适","释","收","首","寿","抒","枢","殊","熟","树","数","双","爽","说","丝","司","私","斯","四","寺","宋","诵","速","宿","算","随","穗","孙","所","锁","塔","态","泰","谈","潭","谭","坦","汤","唐","堂","涛","陶","特","题","体","田","条","厅","听","停","挺","通","同","童","图","土","团","吞","托","拓","瓦","外","湾","丸","完","玩","挽","万","汪","网","危","为","围","唯","惟","维","纬","委","卫","位","味","慰","文","闻","稳","问","翁","吴","五","午","伍","务","物","悟","雾","夕","西","希","昔","析","息","悉","稀","习","洗","戏","系","峡","霞","厦","先","鲜","闲","弦","显","险","现","县","限","线","宪","献","乡","相","箱","详","祥","翔","享","响","巷","像","橡","消","宵","萧","晓","孝","校","效","协","谐","携","写","谢","辛","薪","芯","信","兴","行","醒","姓","幸","性","修","虚","需","徐","序","叙","绪","续","宣","悬","旋","选","学","寻","巡","循","训","讯","迅","亚","延","言","岩","沿","炎","研","盐","演","宴","焰","扬","羊","杨","洋","仰","养","样","遥","药","冶","野","夜","液","医","宜","姨","移","乙","义","亿","议","亦","异","役","译","易","益","谊","逸","溢","翼","因","姻","引","隐","印","英","迎","营","赢","映","咏","泳","涌","用","优","尤","由","邮","游","友","有","右","幼","于","予","余","娱","渔","愉","与","宇","育","浴","预","域","欲","喻","裕","遇","愈","誉","园","员","原","圆","援","源","缘","远","院","愿","岳","阅","跃","越","匀","允","运","蕴","载","赞","早","枣","责","择","则","增","赠","展","占","湛","章","彰","樟","招","兆","赵","哲","浙","珍","真","针","阵","振","争","整","证","郑","芝","直","值","职","植","殖","止","旨","纸","志","制","治","致","秩","智","置","中","忠","终","仲","重","州","舟","周","昼","株","诸","烛","助","注","驻","祝","著","筑","专","砖","转","追","准","桌","资","滋","籽","字","自","综","棕","踪","总","纵","奏","足","族","最","遵","左","作","座"],"female_gentle":["婉","娴","静","雅","柔","淑","贤","惠","敏","慧","聪","颖","灵","秀","清","纯","洁","白","素","淡","恬","谧","宁","安","和","顺","怡","悦","欣","喜","乐","欢","笑","颜","容","姿","仪","妍","妤","姝","娜","娟","娥","婷","媚","媛","嫣","妙","妮","姗","姣","娅","娇","娆","妩","曼","舞","轻","盈","翩","跹","纤","细","绵","软","温","润","腻","甜","美","芬","芳","知","书","达","理","良","恭","俭","端","庄","丽","蕙","质","兰","心","冰","玉","出","水","芙","蓉","亭","立","楚","动","人","好","雯","瑶","琪","茹","蕾","萱","初","月","如","莹","君","兮","晴","儿","瑜","凝","若","秋","涵","韵","琴","画","语","墨","影","香","佳","音","琳","艺","思","嘉","梦","雨","菲","诗","曦","彤","云","雪","溪","微","汐","然","露"],"female_lively":["灵","动","活","泼","俏","皮","可","爱","甜","美","软","萌","元","气","满","明","媚","灿","烂","朝","蓬","勃","笑","靥","如","花","眉","眼","弯","巧","倩","兮","心","儿","欣","人","嘉","晴","瑶","琪","宁","馨","伊","艾","妍","沁","汐","乐","怡","安","颜","语","菲","萱","盈","韵","然","悠","蜜","梦","静","悦","果","柚","橙","桃","樱","杏","梨","莓","荔","小","暑","雪","寒","雨","月","星","云","鹿","鱼","鸟","燕","莺","蝶","猫","兔","芽","朵","糖","米","豆","泡","草","微","暖","依","沫","染","浅","念","朗","娇","欢","喜","畅","歌","露","铃","笛","琴","舞","耳","目","空","天","川","岚","曦","好","柔","雅","阳","玉","风","烟","初","芳","兰","荷","莲","薇","茗","竹","铛","银","清","脆","霜","溪","泉","梅"],"female_ancient":["清","冷","孤","傲","绝","尘","脱","俗","仙","姿","玉","貌","冰","肌","骨","姑","射","子","广","寒","嫦","娥","洛","神","宓","妃","凌","波","微","步","罗","袜","生","明","月","松","间","照","泉","石","上","流","空","山","新","雨","后","天","气","晚","来","秋","疏","影","横","斜","水","浅","暗","香","浮","动","黄","昏","烟","江","南","杏","花","青","瓷","白","露","惊","蛰","谷","芒","种","霜","降","冬","至","立","春","夏","分","雪","初","晴","未","央","长","乐","永","宁","安","澜","晏","昭","华","景","和","锦","瑟","年","似","若","梦","岁","静","好","如","望","舒","扶","摇","知","许","辞","镜","乔","北","棠","衫","衣","素","手","抚","琴","红","袖","添","绿","绮","焦","尾","高","音","黛","宝","钗","湘","云","探","惜","妙","可","卿","袭","人","雯","紫","鹃","菱","翠","缕","莺","儿","雁","碧","痕","纹","麝","檀","芷","敏","小","灵","语","嫣","龙","女","盈","仪","琳","曲","非","蓝","凤","凰","阿","朱","木","婉","钟","程","袁","想","裳","容","风","拂","槛","浓","群","头","见","会","向","瑶","台","下","逢","一","枝","艳","凝","沉","鱼","落","闭","羞","倾","国","城","色","眸","皓","齿","唇","柳","眉","眼","叶","梅","竹","兰","菊","荷","莲","薇","芸","萱","茜","霓","羽","霄","池","阆","苑","蓬","莱","瀛","洲","方","丈","昆","仑","苏","金","陵","临","阳","浔","潇","洞","庭","太","湖","潋","滟","氤","氲","缥","缈","朦","胧","凉","轻","寂","幽","谧","淡","雅","欢","笑","然","约","翩","跹","璃","茉","歌","珠","琼","瑾","瑜","璇"],"female_modern":["梓","涵","萱","妍","彤","琪","瑶","琳","怡","欣","宁","晴","柔","菲","萌","汐","悠","初","月","雨","桐","婷","洁","薇","露","悦","雅","茹","颖","诗","语","雯","一","诺","伊","然","沐","雪","嫣","艺","若","曦","云","兰","溪","微","念","安","慈","之","知","意","许","夏","秋","冬","春","韵","清","欢","浅","岚","漪","涟","星","澜","辰","锦","书","瑟","年","绣"]}};
+
+// 各性别模式下的名字下拉子选项
+const GENDER_POOL_OPTIONS = {
+  all: [
+    { value: "all", label: "⚡ 全量起名汉字（尽可能多）" },
+    { value: "curated", label: "✨ 精选高雅佳字" },
+    { value: "neutral", label: "🌿 男女通用 · 中性雅致" },
+    { value: "poetic", label: "📜 古风诗意 · 词牌雅字" },
+    { value: "nature", label: "🏔️ 自然风物 · 山川草木" },
+    { value: "male_all", label: "♂ 全部男性用字" },
+    { value: "female_all", label: "♀ 全部女性用字" },
+  ],
+  male: [
+    { value: "male_all", label: "♂ 全部男性名字用字（海量）" },
+    { value: "male_modern", label: "♂ 现代高分男名精选" },
+    { value: "male_strong", label: "♂ 峻朗大气 · 阳刚沉稳" },
+    { value: "male_gentleman", label: "♂ 清雅公子 · 温润书卷" },
+    { value: "male_ancient", label: "♂ 霸气古风 · 豪迈山河" },
+  ],
+  female: [
+    { value: "female_all", label: "♀ 全部女性名字用字（海量）" },
+    { value: "female_modern", label: "♀ 现代高分女名精选" },
+    { value: "female_gentle", label: "♀ 温婉娴静 · 端庄大方" },
+    { value: "female_lively", label: "♀ 灵动甜美 · 娇俏元气" },
+    { value: "female_ancient", label: "♀ 清冷古风 · 诗画绝尘" },
+  ],
+  neutral: [
+    { value: "neutral", label: "🌿 全部中性雅致（男女通用）" },
+    { value: "poetic", label: "📜 古风诗意 · 词牌雅字" },
+    { value: "nature", label: "🏔️ 自然风物 · 山川草木" },
+    { value: "curated", label: "✨ 精选高雅佳字" },
+  ],
+};
+
+const GENDER_DEFAULT_POOL = {
+  all: "all",
+  male: "male_all",
+  female: "female_all",
+  neutral: "neutral",
+};
+
+const GENDER_LABEL = {
+  all: "⚡ 不限全量",
+  male: "♂ 男性名字",
+  female: "♀ 女性名字",
+  neutral: "🌿 中性雅致",
+};
+
+// 安全真随机（兼容所有手机浏览器与非安全上下文）
+function randInt(max) {
+  if (max <= 1) return 0;
+  try {
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      const arr = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let r;
+      do {
+        window.crypto.getRandomValues(arr);
+        r = arr[0];
+      } while (r >= limit);
+      return r % max;
+    }
+  } catch (e) {}
+  return Math.floor(Math.random() * max);
+}
+
+function samplePool(pool, count, mustInclude = null) {
+  const res = [];
+  const len = pool.length;
+  if (len === 0) return Array(count).fill("—");
+  if (len <= count) {
+    for (let i = 0; i < count; i++) res.push(pool[i % len]);
+    if (mustInclude && !res.includes(mustInclude)) res[0] = mustInclude;
+    return res;
+  }
+  const picked = new Set();
+  if (mustInclude !== null) picked.add(mustInclude);
+  while (picked.size < count) {
+    picked.add(pool[randInt(len)]);
+  }
+  const list = Array.from(picked);
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// Web Audio 音效（全异常保护）
+const SoundFX = (() => {
+  let ctx = null;
+  let enabled = true;
+  function ensure() {
+    if (!enabled) return null;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    } catch (e) { return null; }
+  }
+  function tick(pitch = 680) {
+    const c = ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(pitch + Math.random() * 60, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.028);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    } catch (e) {}
+  }
+  function chime() {
+    const c = ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+        gain.gain.linearRampToValueAtTime(0.07, now + idx * 0.055 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.055 + 0.42);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.45);
+      });
+    } catch (e) {}
+  }
+  return {
+    tick,
+    chime,
+    get enabled() { return enabled; },
+    toggle() { enabled = !enabled; return enabled; }
+  };
+})();
+
+// ==========================================
+// 动态千字流转真转盘引擎
+// ==========================================
+class DynamicWheel {
+  constructor(opts) {
+    this.id = opts.id;
+    this.canvas = opts.canvas;
+    this.ctx = this.canvas.getContext("2d");
+    this.pointerEl = opts.pointerEl;
+    this.getPalette = opts.getPalette;
+    this.getPool = opts.getPool;
+    this.onDone = opts.onDone;
+    this.slices = 24;
+    this.sliceAngle = (Math.PI * 2) / this.slices;
+    this.angle = 0;
+    this.items = samplePool(this.getPool(), this.slices);
+    this.spinning = false;
+    this.lastSliceIndex = -1;
+    this.tickPitch = opts.tickPitch || 680;
+
+    this._bindGestures();
+    this.resize();
+    this.draw();
+  }
+
+  refreshDisplayItems() {
+    if (this.spinning) return;
+    this.items = samplePool(this.getPool(), this.slices);
+    this.draw();
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    if (rect.width < 20) return;
+    const size = Math.max(240, Math.floor(rect.width));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.size = size;
+    this.dpr = dpr;
+    this.canvas.width = Math.floor(size * dpr);
+    this.canvas.height = Math.floor(size * dpr);
+    this.draw();
+  }
+
+  _bindGestures() {
+    let dragging = false;
+    let lastAngle = 0;
+    let velocity = 0;
+    let lastTime = 0;
+    let totalMoved = 0;
+
+    const getPointerAngle = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
+      return Math.atan2(pt.clientY - cy, pt.clientX - cx);
+    };
+
+    const onDown = (e) => {
+      if (this.spinning) return;
+      if (e.target !== this.canvas) return;
+      dragging = true;
+      totalMoved = 0;
+      lastAngle = getPointerAngle(e);
+      lastTime = performance.now();
+      velocity = 0;
+    };
+
+    const onMove = (e) => {
+      if (!dragging || this.spinning) return;
+      const cur = getPointerAngle(e);
+      let delta = cur - lastAngle;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastTime);
+      this.angle += delta;
+      totalMoved += Math.abs(delta);
+      velocity = delta / dt;
+      lastAngle = cur;
+      lastTime = now;
+      this.draw();
+    };
+
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (Math.abs(velocity) > 0.0022 || totalMoved > 0.18) {
+        this.spin(velocity >= 0 ? 1 : -1);
+      }
+    };
+
+    this.canvas.addEventListener("mousedown", onDown);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    this.canvas.addEventListener("touchstart", onDown, { passive: true });
+    this.canvas.addEventListener("touchmove", onMove, { passive: true });
+    this.canvas.addEventListener("touchend", onUp, { passive: true });
+  }
+
+  spin(direction = 1) {
+    if (this.spinning) return;
+    const pool = this.getPool();
+    if (!pool || pool.length === 0) {
+      showToast("当前字库为空，请先恢复或添加字！");
+      return;
+    }
+
+    this.spinning = true;
+    const winner = pool[randInt(pool.length)];
+    const finalItems = samplePool(pool, this.slices, winner);
+    const winnerIdx = finalItems.indexOf(winner);
+
+    const jitter = (Math.random() - 0.5) * this.sliceAngle * 0.52;
+    const targetMod = (-Math.PI / 2) - (winnerIdx + 0.5) * this.sliceAngle + jitter;
+    const twoPi = Math.PI * 2;
+    const currentMod = ((this.angle % twoPi) + twoPi) % twoPi;
+    const desiredMod = ((targetMod % twoPi) + twoPi) % twoPi;
+
+    let deltaMod = desiredMod - currentMod;
+    if (direction >= 0) {
+      if (deltaMod <= 0) deltaMod += twoPi;
+    } else {
+      if (deltaMod >= 0) deltaMod -= twoPi;
+    }
+
+    const extraTurns = (6 + randInt(4)) * twoPi * (direction >= 0 ? 1 : -1);
+    const startAngle = this.angle;
+    const totalDelta = extraTurns + deltaMod;
+    const duration = 3200 + randInt(800);
+    const startTime = performance.now();
+
+    let lockedFinal = false;
+    let lastShuffleStep = -1;
+    const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+
+    const frame = (now) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const eased = easeOutQuint(t);
+      this.angle = startAngle + totalDelta * eased;
+
+      if (t < 0.36) {
+        const step = Math.floor(elapsed / 95);
+        if (step !== lastShuffleStep) {
+          lastShuffleStep = step;
+          this.items = samplePool(pool, this.slices);
+        }
+      } else if (!lockedFinal) {
+        lockedFinal = true;
+        this.items = finalItems;
+      }
+
+      const pointerRel = ((-Math.PI / 2 - this.angle) % twoPi + twoPi) % twoPi;
+      const curSlice = Math.floor(pointerRel / this.sliceAngle) % this.slices;
+      if (curSlice !== this.lastSliceIndex) {
+        this.lastSliceIndex = curSlice;
+        if (t < 0.995) {
+          SoundFX.tick(this.tickPitch);
+          this._kickPointer(direction >= 0 ? -16 : 16);
+        }
+      }
+
+      this.draw();
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        this.spinning = false;
+        this.items = finalItems;
+        this.draw();
+        SoundFX.chime();
+        if (this.onDone) this.onDone(winner);
+      }
+    };
+
+    requestAnimationFrame(frame);
+  }
+
+  _kickPointer(deg) {
+    if (!this.pointerEl) return;
+    this.pointerEl.style.transform = `translateX(-50%) rotate(${deg}deg)`;
+    clearTimeout(this._ptrTimer);
+    this._ptrTimer = setTimeout(() => {
+      this.pointerEl.style.transform = "translateX(-50%) rotate(0deg)";
+    }, 55);
+  }
+
+  draw() {
+    const ctx = this.ctx;
+    const size = this.size || 320;
+    const dpr = this.dpr || 1;
+    const cx = size / 2;
+    const cy = size / 2;
+    const outerR = size / 2 - 6;
+    const rimR = outerR - 10;
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const palette = this.getPalette();
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, size, size);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? "#2a3446" : "#d9c7a4";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = isDark ? "rgba(212,167,89,0.45)" : "rgba(184,138,68,0.65)";
+    ctx.stroke();
+
+    for (let i = 0; i < this.slices; i++) {
+      const a0 = this.angle + i * this.sliceAngle;
+      const a1 = a0 + this.sliceAngle;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, rimR, a0, a1);
+      ctx.closePath();
+
+      const col = palette[i % palette.length];
+      ctx.fillStyle = isDark ? col.darkBg : col.bg;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(30,41,59,0.09)";
+      ctx.stroke();
+
+      const text = this.items[i] || "";
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + this.sliceAngle / 2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isDark ? col.darkText : col.text;
+
+      const baseFont = Math.max(13, Math.floor(rimR * 0.118));
+      let fontSize = baseFont;
+      if (text.length === 2) fontSize = Math.max(11, Math.floor(baseFont * 0.80));
+      else if (text.length === 3) fontSize = Math.max(10, Math.floor(baseFont * 0.65));
+      else if (text.length >= 4) fontSize = Math.max(9, Math.floor(baseFont * 0.56));
+
+      ctx.font = `700 ${fontSize}px "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei", serif`;
+      ctx.fillText(text, rimR - 12, 0);
+      ctx.restore();
+    }
+
+    for (let i = 0; i < this.slices; i++) {
+      const a = this.angle + i * this.sliceAngle;
+      const px = cx + Math.cos(a) * (outerR - 5);
+      const py = cy + Math.sin(a) * (outerR - 5);
+      ctx.beginPath();
+      ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? "#f5d796" : "#fffdf8";
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? "rgba(17,21,28,0.65)" : "rgba(255,253,248,0.75)";
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ==========================================
+// 调色板（随性别主题变化）
+// ==========================================
+const PALETTES = {
+  surname: [
+    { bg: "#fdf3e7", text: "#7c231e", darkBg: "#2a2024", darkText: "#f6c9c4" },
+    { bg: "#f9e3d8", text: "#8f2722", darkBg: "#372427", darkText: "#ffdeda" },
+    { bg: "#fffaf2", text: "#3b2f2f", darkBg: "#212936", darkText: "#e2e8f0" },
+    { bg: "#f4dec8", text: "#7a4a17", darkBg: "#332c22", darkText: "#f3d8a8" },
+  ],
+  all: [
+    { bg: "#eaf4f5", text: "#18434f", darkBg: "#1b2c33", darkText: "#bde7f0" },
+    { bg: "#d9ecef", text: "#153d47", darkBg: "#223842", darkText: "#d8f4fa" },
+    { bg: "#fffdf8", text: "#1e293b", darkBg: "#202937", darkText: "#e2e8f0" },
+    { bg: "#e8efe9", text: "#234a36", darkBg: "#1f322a", darkText: "#c6ebd6" },
+  ],
+  male: [
+    { bg: "#e8f0fe", text: "#1e3a8a", darkBg: "#1b2540", darkText: "#bfdbfe" },
+    { bg: "#dbeafe", text: "#1d4ed8", darkBg: "#1f2e4f", darkText: "#dbeafe" },
+    { bg: "#f8fafc", text: "#1e293b", darkBg: "#202937", darkText: "#e2e8f0" },
+    { bg: "#e0f2fe", text: "#0c4a6e", darkBg: "#182d3f", darkText: "#bae6fd" },
+  ],
+  female: [
+    { bg: "#fdf2f8", text: "#9d174d", darkBg: "#331e2c", darkText: "#fbcfe8" },
+    { bg: "#fce7f3", text: "#be185d", darkBg: "#3d2233", darkText: "#f9a8d4" },
+    { bg: "#fffdf9", text: "#4a2538", darkBg: "#242230", darkText: "#f1e4eb" },
+    { bg: "#fff1f2", text: "#9f1239", darkBg: "#351e26", darkText: "#fecdd3" },
+  ],
+  neutral: [
+    { bg: "#f4f6ee", text: "#365314", darkBg: "#222d22", darkText: "#d9f99d" },
+    { bg: "#f8f1e1", text: "#6a4917", darkBg: "#2e281d", darkText: "#f2d6a0" },
+    { bg: "#fffdf8", text: "#1e293b", darkBg: "#202937", darkText: "#e2e8f0" },
+    { bg: "#ecfdf5", text: "#065f46", darkBg: "#1a2f2a", darkText: "#a7f3d0" },
+  ],
+};
+
+// ==========================================
+// 状态管理
+// ==========================================
+const STORAGE_KEY = "cn_name_wheel_state_v2";
+
+const state = {
+  gender: "all", // all | male | female | neutral
+  mode: 1,       // 1 = 单字名, 2 = 双字名
+  pools: {
+    surname: "all",
+    given1: "all",
+    given2: "all",
+  },
+  result: {
+    surname: "苏",
+    given1: "瑾",
+    given2: "瑜",
+  },
+  locked: {
+    surname: false,
+    given1: false,
+    given2: false,
+  },
+  excluded: { surname: [], given: [] },
+  customAdded: { surname: [], given: [] },
+  favorites: [],
+  history: [],
+  theme: "light",
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (["all", "male", "female", "neutral"].includes(saved.gender)) state.gender = saved.gender;
+    if (saved.mode === 1 || saved.mode === 2) state.mode = saved.mode;
+    if (saved.pools) Object.assign(state.pools, saved.pools);
+    if (saved.result) Object.assign(state.result, saved.result);
+    if (saved.excluded) Object.assign(state.excluded, saved.excluded);
+    if (saved.customAdded) Object.assign(state.customAdded, saved.customAdded);
+    if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
+    if (Array.isArray(saved.history)) state.history = saved.history;
+    if (saved.theme === "dark" || saved.theme === "light") state.theme = saved.theme;
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      gender: state.gender,
+      mode: state.mode,
+      pools: state.pools,
+      result: state.result,
+      excluded: state.excluded,
+      customAdded: state.customAdded,
+      favorites: state.favorites.slice(0, 200),
+      history: state.history.slice(0, 80),
+      theme: state.theme,
+    }));
+  } catch (e) {}
+}
+
+function getEffectivePool(kind, key) {
+  const base = kind === "surname" ? (WORD_DATA.surnames[key] || WORD_DATA.surnames.all) : (WORD_DATA.names[key] || WORD_DATA.names.all);
+  const exSet = new Set(kind === "surname" ? state.excluded.surname : state.excluded.given);
+  const added = kind === "surname" ? state.customAdded.surname : state.customAdded.given;
+  const merged = [];
+  const seen = new Set();
+  for (const w of added) { if (!seen.has(w) && !exSet.has(w)) { seen.add(w); merged.push(w); } }
+  for (const w of base) { if (!seen.has(w) && !exSet.has(w)) { seen.add(w); merged.push(w); } }
+  return merged;
+}
+
+function getCurrentFullName() {
+  return state.mode === 1
+    ? `${state.result.surname}${state.result.given1}`
+    : `${state.result.surname}${state.result.given1}${state.result.given2}`;
+}
+
+function pushHistory(fullName) {
+  if (!fullName || fullName.includes("—")) return;
+  const tag = state.gender === "male" ? "♂" : state.gender === "female" ? "♀" : "";
+  const entry = { name: fullName, g: tag };
+  state.history = [entry, ...state.history.filter(x => (typeof x === "string" ? x : x.name) !== fullName)].slice(0, 60);
+  saveState();
+  renderLists();
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+// ==========================================
+// 渲染 UI
+// ==========================================
+let wheelSurname, wheelGiven1, wheelGiven2;
+
+function populateGivenSelects(resetToDefault = false) {
+  const opts = GENDER_POOL_OPTIONS[state.gender];
+  const validValues = opts.map(o => o.value);
+  const defVal = GENDER_DEFAULT_POOL[state.gender];
+
+  if (resetToDefault || !validValues.includes(state.pools.given1)) state.pools.given1 = defVal;
+  if (resetToDefault || !validValues.includes(state.pools.given2)) state.pools.given2 = defVal;
+
+  ["selectGiven1", "selectGiven2"].forEach((id, idx) => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
+    sel.value = idx === 0 ? state.pools.given1 : state.pools.given2;
+  });
+}
+
+function applyGender(gender, resetPools = true) {
+  state.gender = gender;
+  document.querySelectorAll(".gender-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.gender === gender);
+  });
+
+  populateGivenSelects(resetPools);
+
+  // 更新名字转盘视觉配色与徽章
+  const badge1 = document.getElementById("badgeGiven1");
+  const badge2 = document.getElementById("badgeGiven2");
+  const spinBtn1 = document.getElementById("spinBtnGiven1");
+  const btnSpin1 = document.getElementById("btnSpinGiven1");
+  const ptr1 = document.getElementById("ptrGiven1Path");
+  const ptr2 = document.getElementById("ptrGiven2Path");
+  const mini = document.getElementById("genderBadgeMini");
+
+  mini.textContent = GENDER_LABEL[gender];
+  mini.className = "gender-pill-mini" + (gender === "male" ? " male" : gender === "female" ? " female" : "");
+
+  badge1.className = "wheel-badge " + (gender === "male" ? "male" : gender === "female" ? "female" : "given");
+  badge2.className = "wheel-badge " + (gender === "male" ? "male" : gender === "female" ? "female" : "given");
+
+  spinBtn1.className = "wheel-center-btn " + (gender === "male" ? "male-btn" : gender === "female" ? "female-btn" : "given-btn");
+  btnSpin1.className = "btn btn-sm " + (gender === "male" ? "btn-male" : gender === "female" ? "btn-female" : "btn-teal");
+
+  const ptrColor = gender === "male" ? "#2563eb" : gender === "female" ? "#d9467a" : "#2a5c6a";
+  ptr1.setAttribute("fill", ptrColor);
+  ptr2.setAttribute("fill", gender === "male" ? "#1d4ed8" : gender === "female" ? "#be185d" : "#b88a44");
+
+  const gPrefix = gender === "male" ? "♂ 男名" : gender === "female" ? "♀ 女名" : gender === "neutral" ? "🌿 中性" : "名字";
+  badge1.textContent = state.mode === 1 ? `${gPrefix}转盘` : `${gPrefix} · 首字`;
+  badge2.textContent = `${gPrefix} · 尾字`;
+
+  updateCounts();
+  wheelGiven1 && wheelGiven1.refreshDisplayItems();
+  wheelGiven2 && wheelGiven2.refreshDisplayItems();
+  saveState();
+}
+
+function renderBanner(popKey = null) {
+  const stage = document.getElementById("nameStage");
+  const slots = [
+    { key: "surname", label: "姓", val: state.result.surname },
+    { key: "given1", label: state.mode === 1 ? "名" : "名·一", val: state.result.given1 },
+  ];
+  if (state.mode === 2) {
+    slots.push({ key: "given2", label: "名·二", val: state.result.given2 });
+  }
+
+  stage.innerHTML = slots.map((s, idx) => `
+    ${idx === 1 ? '<span class="name-dot">·</span>' : ''}
+    <div class="char-box ${state.locked[s.key] ? 'locked' : ''} ${popKey === s.key ? 'pop' : ''}" data-slot="${s.key}" title="点击锁定或解锁「${s.label}」">
+      <span class="char-tag">${s.label}</span>
+      <span class="char-val">${s.val}</span>
+      <span class="lock-badge">${state.locked[s.key] ? '🔒' : '🔓'}</span>
+    </div>
+  `).join("");
+
+  stage.querySelectorAll(".char-box").forEach(box => {
+    box.addEventListener("click", () => {
+      const k = box.dataset.slot;
+      state.locked[k] = !state.locked[k];
+      renderBanner();
+      showToast(state.locked[k] ? "已锁定该位，一键全转时保持不变" : "已解锁该位");
+    });
+  });
+
+  document.getElementById("resSurname").textContent = state.result.surname;
+  document.getElementById("resGiven1").textContent = state.result.given1;
+  document.getElementById("resGiven2").textContent = state.result.given2;
+}
+
+function updateCounts() {
+  const cS = getEffectivePool("surname", state.pools.surname).length;
+  const cG1 = getEffectivePool("given", state.pools.given1).length;
+  const cG2 = getEffectivePool("given", state.pools.given2).length;
+  document.getElementById("countSurname").textContent = `${cS.toLocaleString()} 个姓氏`;
+  document.getElementById("countGiven1").textContent = `${cG1.toLocaleString()} 个汉字`;
+  document.getElementById("countGiven2").textContent = `${cG2.toLocaleString()} 个汉字`;
+
+  document.getElementById("gcAll").textContent = `(${WORD_DATA.names.all.length})`;
+  document.getElementById("gcMale").textContent = `(${WORD_DATA.names.male_all.length})`;
+  document.getElementById("gcFemale").textContent = `(${WORD_DATA.names.female_all.length})`;
+  document.getElementById("gcNeutral").textContent = `(${WORD_DATA.names.neutral.length})`;
+
+  document.getElementById("statsSubtitle").textContent =
+    `${WORD_DATA.surnames.all.length.toLocaleString()} 真实姓氏 · 男名 ${WORD_DATA.names.male_all.length.toLocaleString()} 字 · 女名 ${WORD_DATA.names.female_all.length.toLocaleString()} 字 · 全量 ${WORD_DATA.names.all.length.toLocaleString()} 字`;
+}
+
+function renderLists() {
+  const favEl = document.getElementById("favList");
+  const histEl = document.getElementById("histList");
+  document.getElementById("favCount").textContent = `(${state.favorites.length})`;
+  document.getElementById("histCount").textContent = `(${state.history.length})`;
+
+  if (state.favorites.length === 0) {
+    favEl.innerHTML = '<div class="empty-hint">转到喜欢的名字，点上方「⭐ 收藏」保存下来～</div>';
+  } else {
+    favEl.innerHTML = state.favorites.map(item => {
+      const name = typeof item === "string" ? item : item.name;
+      const g = typeof item === "string" ? "" : (item.g || "");
+      return `<span class="name-chip" data-copy="${name}">${g ? `<span class="chip-g">${g}</span>` : ''}<span>${name}</span><span class="chip-del" data-del-fav="${name}" title="移除">✕</span></span>`;
+    }).join("");
+  }
+
+  if (state.history.length === 0) {
+    histEl.innerHTML = '<div class="empty-hint">开始转动转盘，抽签结果会自动记录在这里。</div>';
+  } else {
+    histEl.innerHTML = state.history.map(item => {
+      const name = typeof item === "string" ? item : item.name;
+      const g = typeof item === "string" ? "" : (item.g || "");
+      return `<span class="name-chip" data-copy="${name}">${g ? `<span class="chip-g">${g}</span>` : ''}<span>${name}</span></span>`;
+    }).join("");
+  }
+
+  document.querySelectorAll(".name-chip[data-copy]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      if (e.target.dataset.delFav) {
+        const target = e.target.dataset.delFav;
+        state.favorites = state.favorites.filter(x => (typeof x === "string" ? x : x.name) !== target);
+        saveState();
+        renderLists();
+        showToast(`已移除「${target}」`);
+        return;
+      }
+      copyText(el.dataset.copy);
+    });
+  });
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(`已复制「${txt}」`)).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  showToast(`已复制「${txt}」`);
+}
+
+function applyMode(mode) {
+  state.mode = mode;
+  document.getElementById("modeSingle").classList.toggle("active", mode === 1);
+  document.getElementById("modeDouble").classList.toggle("active", mode === 2);
+
+  const grid = document.getElementById("wheelsGrid");
+  const card2 = document.getElementById("cardGiven2");
+  grid.classList.toggle("three-cols", mode === 2);
+  card2.style.display = mode === 2 ? "flex" : "none";
+
+  document.getElementById("spinLblGiven1").textContent = mode === 1 ? "转名" : "转首字";
+  document.getElementById("resLblGiven1").textContent = mode === 1 ? "当前名字" : "当前首字";
+
+  applyGender(state.gender, false);
+  renderBanner();
+  saveState();
+  requestAnimationFrame(() => {
+    wheelSurname && wheelSurname.resize();
+    wheelGiven1 && wheelGiven1.resize();
+    wheelGiven2 && wheelGiven2.resize();
+  });
+}
+
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+  const meta = document.getElementById("themeMeta");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#11151c" : "#f6f1e7");
+  wheelSurname && wheelSurname.draw();
+  wheelGiven1 && wheelGiven1.draw();
+  wheelGiven2 && wheelGiven2.draw();
+  saveState();
+}
+
+// ==========================================
+// 字库浏览弹窗
+// ==========================================
+let modalContext = { kind: "surname", key: "all", page: 1 };
+const PAGE_SIZE = 120;
+
+function openPoolModal(kind, key) {
+  modalContext = { kind, key, page: 1 };
+  document.getElementById("poolSearch").value = "";
+  document.getElementById("customAddInput").value = "";
+  document.getElementById("poolModalTitle").textContent = kind === "surname" ? "姓氏字库浏览与编辑" : "当前名字字库浏览与编辑";
+  renderPoolModal();
+  document.getElementById("poolModal").classList.add("open");
+}
+
+function renderPoolModal() {
+  const { kind, key } = modalContext;
+  const query = document.getElementById("poolSearch").value.trim();
+  const base = kind === "surname" ? WORD_DATA.surnames[key] : WORD_DATA.names[key];
+  const added = kind === "surname" ? state.customAdded.surname : state.customAdded.given;
+  const exSet = new Set(kind === "surname" ? state.excluded.surname : state.excluded.given);
+
+  const allItems = [];
+  const seen = new Set();
+  for (const w of added) { if (!seen.has(w)) { seen.add(w); allItems.push(w); } }
+  for (const w of base) { if (!seen.has(w)) { seen.add(w); allItems.push(w); } }
+
+  const filtered = query ? allItems.filter(w => w.includes(query)) : allItems;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (modalContext.page > totalPages) modalContext.page = totalPages;
+
+  const start = (modalContext.page - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+  const activeCount = allItems.filter(w => !exSet.has(w)).length;
+
+  document.getElementById("poolModalStats").textContent =
+    `可用 ${activeCount.toLocaleString()} 项（总 ${allItems.length.toLocaleString()}，已排除 ${exSet.size}）· 点击切换排除`;
+  document.getElementById("poolPageInfo").textContent = query ? `命中 ${filtered.length} 项` : "";
+  document.getElementById("pageNumText").textContent = `${modalContext.page} / ${totalPages}`;
+
+  const grid = document.getElementById("poolGrid");
+  grid.innerHTML = pageItems.map(w => `<div class="grid-item ${exSet.has(w) ? 'excluded' : ''}" data-word="${w}">${w}</div>`).join("");
+  grid.querySelectorAll(".grid-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const w = el.dataset.word;
+      const arr = kind === "surname" ? state.excluded.surname : state.excluded.given;
+      const idx = arr.indexOf(w);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(w);
+      saveState();
+      updateCounts();
+      wheelSurname && wheelSurname.refreshDisplayItems();
+      wheelGiven1 && wheelGiven1.refreshDisplayItems();
+      wheelGiven2 && wheelGiven2.refreshDisplayItems();
+      renderPoolModal();
+    });
+  });
+}
+
+// ==========================================
+// 十连抽弹窗
+// ==========================================
+function generateBatch10() {
+  const sPool = getEffectivePool("surname", state.pools.surname);
+  const g1Pool = getEffectivePool("given", state.pools.given1);
+  const g2Pool = getEffectivePool("given", state.pools.given2);
+  document.getElementById("batchTitle").textContent = `✨ 一键十连抽（${GENDER_LABEL[state.gender]}）`;
+  const grid = document.getElementById("batchGrid");
+  const items = [];
+  for (let i = 0; i < 10; i++) {
+    const s = state.locked.surname ? state.result.surname : sPool[randInt(sPool.length)];
+    const g1 = state.locked.given1 ? state.result.given1 : g1Pool[randInt(g1Pool.length)];
+    const g2 = state.mode === 2 ? (state.locked.given2 ? state.result.given2 : g2Pool[randInt(g2Pool.length)]) : "";
+    items.push({ s, g1, g2, full: `${s}${g1}${g2}` });
+  }
+  grid.innerHTML = items.map((it, idx) => `
+    <div class="batch-card" data-idx="${idx}">
+      <div class="b-name">${it.full}</div>
+      <div class="b-sub">点击采用并收藏</div>
+    </div>
+  `).join("");
+  grid.querySelectorAll(".batch-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const it = items[Number(card.dataset.idx)];
+      state.result.surname = it.s;
+      state.result.given1 = it.g1;
+      if (state.mode === 2) state.result.given2 = it.g2;
+      renderBanner("given1");
+      const tag = state.gender === "male" ? "♂" : state.gender === "female" ? "♀" : "";
+      if (!state.favorites.some(x => (typeof x === "string" ? x : x.name) === it.full)) {
+        state.favorites.unshift({ name: it.full, g: tag });
+      }
+      pushHistory(it.full);
+      saveState();
+      renderLists();
+      showToast(`已采用并收藏「${it.full}」`);
+    });
+  });
+}
+
+// ==========================================
+// PWA 安装 & 手机访问地址检测
+// ==========================================
+let deferredPwaPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  document.getElementById("pwaInstallBox").style.display = "flex";
+});
+
+async function openConnectModal() {
+  const listEl = document.getElementById("netUrlList");
+  const urls = [];
+
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    try {
+      const res = await fetch("./api/netinfo");
+      if (res.ok) {
+        const info = await res.json();
+        if (Array.isArray(info.urls)) {
+          info.urls.forEach(u => urls.push({ label: u.label, url: u.url }));
+        }
+      }
+    } catch (e) {}
+    if (urls.length === 0) {
+      urls.push({ label: "当前网站地址", url: location.href });
+    }
+  } else {
+    urls.push({
+      label: "当前为本地文件模式（手机直接点文件附件会受限）",
+      url: "请双击文件夹里的 启动中文起名转盘.bat 启动网站服务，或将本网站部署到线上网址"
+    });
+  }
+
+  listEl.innerHTML = urls.map(u => `
+    <div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${u.label}</div>
+      <div class="url-pill">
+        <span>${u.url}</span>
+        ${u.url.startsWith("http") ? `<button class="btn btn-sm" data-copy-url="${u.url}">复制网址</button>` : ''}
+      </div>
+    </div>
+  `).join("");
+
+  listEl.querySelectorAll("[data-copy-url]").forEach(btn => {
+    btn.addEventListener("click", () => copyText(btn.dataset.copyUrl));
+  });
+
+  document.getElementById("connectModal").classList.add("open");
+}
+
+// ==========================================
+// 启动初始化
+// ==========================================
+function init() {
+  loadState();
+
+  document.getElementById("selectSurname").value = state.pools.surname;
+  populateGivenSelects(false);
+
+  wheelSurname = new DynamicWheel({
+    id: "surname",
+    canvas: document.getElementById("canvasSurname"),
+    pointerEl: document.getElementById("ptrSurname"),
+    getPalette: () => PALETTES.surname,
+    tickPitch: 600,
+    getPool: () => getEffectivePool("surname", state.pools.surname),
+    onDone: (val) => {
+      state.result.surname = val;
+      renderBanner("surname");
+      pushHistory(getCurrentFullName());
+    }
+  });
+
+  wheelGiven1 = new DynamicWheel({
+    id: "given1",
+    canvas: document.getElementById("canvasGiven1"),
+    pointerEl: document.getElementById("ptrGiven1"),
+    getPalette: () => PALETTES[state.gender] || PALETTES.all,
+    tickPitch: 740,
+    getPool: () => getEffectivePool("given", state.pools.given1),
+    onDone: (val) => {
+      state.result.given1 = val;
+      renderBanner("given1");
+      pushHistory(getCurrentFullName());
+    }
+  });
+
+  wheelGiven2 = new DynamicWheel({
+    id: "given2",
+    canvas: document.getElementById("canvasGiven2"),
+    pointerEl: document.getElementById("ptrGiven2"),
+    getPalette: () => PALETTES[state.gender] || PALETTES.neutral,
+    tickPitch: 860,
+    getPool: () => getEffectivePool("given", state.pools.given2),
+    onDone: (val) => {
+      state.result.given2 = val;
+      renderBanner("given2");
+      pushHistory(getCurrentFullName());
+    }
+  });
+
+  // 性别切换
+  document.querySelectorAll(".gender-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      applyGender(btn.dataset.gender, true);
+      showToast(`已切换为：${GENDER_LABEL[btn.dataset.gender]}`);
+    });
+  });
+
+  // 独立旋转（中心按钮阻止冒泡，手机点击百分百灵敏）
+  const bindSpin = (id, fn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+  };
+  bindSpin("spinBtnSurname", () => wheelSurname.spin(1));
+  bindSpin("btnSpinSurname", () => wheelSurname.spin(1));
+  bindSpin("spinBtnGiven1", () => wheelGiven1.spin(1));
+  bindSpin("btnSpinGiven1", () => wheelGiven1.spin(1));
+  bindSpin("spinBtnGiven2", () => wheelGiven2.spin(1));
+  bindSpin("btnSpinGiven2", () => wheelGiven2.spin(1));
+
+  document.getElementById("btnSpinAll").addEventListener("click", () => {
+    let any = false;
+    if (!state.locked.surname) { wheelSurname.spin(1); any = true; }
+    if (!state.locked.given1) { setTimeout(() => wheelGiven1.spin(1), 100); any = true; }
+    if (state.mode === 2 && !state.locked.given2) { setTimeout(() => wheelGiven2.spin(1), 200); any = true; }
+    if (!any) showToast("所有位都已锁定，请先点击上方字块解锁");
+  });
+
+  document.getElementById("selectSurname").addEventListener("change", (e) => {
+    state.pools.surname = e.target.value;
+    saveState();
+    updateCounts();
+    wheelSurname.refreshDisplayItems();
+  });
+  document.getElementById("selectGiven1").addEventListener("change", (e) => {
+    state.pools.given1 = e.target.value;
+    saveState();
+    updateCounts();
+    wheelGiven1.refreshDisplayItems();
+  });
+  document.getElementById("selectGiven2").addEventListener("change", (e) => {
+    state.pools.given2 = e.target.value;
+    saveState();
+    updateCounts();
+    wheelGiven2.refreshDisplayItems();
+  });
+
+  document.getElementById("modeSingle").addEventListener("click", () => applyMode(1));
+  document.getElementById("modeDouble").addEventListener("click", () => applyMode(2));
+
+  document.getElementById("btnCopy").addEventListener("click", () => copyText(getCurrentFullName()));
+  document.getElementById("btnFav").addEventListener("click", () => {
+    const full = getCurrentFullName();
+    if (state.favorites.some(x => (typeof x === "string" ? x : x.name) === full)) {
+      showToast(`「${full}」已在收藏夹里啦`);
+      return;
+    }
+    const tag = state.gender === "male" ? "♂" : state.gender === "female" ? "♀" : "";
+    state.favorites.unshift({ name: full, g: tag });
+    saveState();
+    renderLists();
+    showToast(`已收藏「${full}」`);
+  });
+
+  document.getElementById("btnClearFav").addEventListener("click", () => {
+    state.favorites = [];
+    saveState();
+    renderLists();
+    showToast("已清空收藏夹");
+  });
+  document.getElementById("btnClearHist").addEventListener("click", () => {
+    state.history = [];
+    saveState();
+    renderLists();
+    showToast("已清空抽签记录");
+  });
+  document.getElementById("btnExportFav").addEventListener("click", () => {
+    if (state.favorites.length === 0) { showToast("收藏夹还是空的"); return; }
+    const lines = state.favorites.map(x => typeof x === "string" ? x : `${x.g ? x.g + " " : ""}${x.name}`);
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "收藏的中文姓名.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("已导出收藏列表");
+  });
+
+  document.getElementById("btnSound").addEventListener("click", (e) => {
+    const on = SoundFX.toggle();
+    e.currentTarget.textContent = on ? "🔊" : "🔇";
+    showToast(on ? "已开启转盘音效" : "已静音");
+  });
+  document.getElementById("btnTheme").addEventListener("click", () => {
+    applyTheme(state.theme === "dark" ? "light" : "dark");
+  });
+
+  // 弹窗绑定
+  document.getElementById("btnBrowseSurname").addEventListener("click", () => openPoolModal("surname", state.pools.surname));
+  document.getElementById("btnBrowseGiven1").addEventListener("click", () => openPoolModal("given", state.pools.given1));
+  document.getElementById("btnBrowseGiven2").addEventListener("click", () => openPoolModal("given", state.pools.given2));
+  document.getElementById("closePoolModal").addEventListener("click", () => document.getElementById("poolModal").classList.remove("open"));
+  document.getElementById("poolModal").addEventListener("click", (e) => { if (e.target.id === "poolModal") e.target.classList.remove("open"); });
+  document.getElementById("poolSearch").addEventListener("input", () => { modalContext.page = 1; renderPoolModal(); });
+  document.getElementById("btnPrevPage").addEventListener("click", () => { if (modalContext.page > 1) { modalContext.page--; renderPoolModal(); } });
+  document.getElementById("btnNextPage").addEventListener("click", () => { modalContext.page++; renderPoolModal(); });
+  document.getElementById("btnResetExcluded").addEventListener("click", () => {
+    if (modalContext.kind === "surname") state.excluded.surname = [];
+    else state.excluded.given = [];
+    saveState();
+    updateCounts();
+    wheelSurname.refreshDisplayItems();
+    wheelGiven1.refreshDisplayItems();
+    wheelGiven2.refreshDisplayItems();
+    renderPoolModal();
+    showToast("已恢复全部被排除的字");
+  });
+  document.getElementById("btnCustomAdd").addEventListener("click", () => {
+    const raw = document.getElementById("customAddInput").value.trim();
+    if (!raw) return;
+    let tokens = [];
+    if (modalContext.kind === "surname" && /[\s,，、]/.test(raw)) {
+      tokens = raw.split(/[\s,，、]+/).map(s => s.trim()).filter(Boolean);
+    } else if (modalContext.kind === "surname" && raw.length >= 2 && raw.length <= 4) {
+      tokens = [raw];
+    } else {
+      tokens = Array.from(raw).filter(ch => /[\u4e00-\u9fff]/.test(ch));
+    }
+    const targetArr = modalContext.kind === "surname" ? state.customAdded.surname : state.customAdded.given;
+    let addedNum = 0;
+    for (const t of tokens) { if (!targetArr.includes(t)) { targetArr.unshift(t); addedNum++; } }
+    document.getElementById("customAddInput").value = "";
+    saveState();
+    updateCounts();
+    wheelSurname.refreshDisplayItems();
+    wheelGiven1.refreshDisplayItems();
+    wheelGiven2.refreshDisplayItems();
+    renderPoolModal();
+    showToast(addedNum > 0 ? `成功加入 ${addedNum} 项` : "这些字已经在池子里啦");
+  });
+
+  document.getElementById("btnBatch").addEventListener("click", () => {
+    generateBatch10();
+    document.getElementById("batchModal").classList.add("open");
+  });
+  document.getElementById("btnBatchReroll").addEventListener("click", generateBatch10);
+  document.getElementById("closeBatchModal").addEventListener("click", () => document.getElementById("batchModal").classList.remove("open"));
+  document.getElementById("batchModal").addEventListener("click", (e) => { if (e.target.id === "batchModal") e.target.classList.remove("open"); });
+
+  document.getElementById("btnMobileConnect").addEventListener("click", openConnectModal);
+  document.getElementById("closeConnectModal").addEventListener("click", () => document.getElementById("connectModal").classList.remove("open"));
+  document.getElementById("connectModal").addEventListener("click", (e) => { if (e.target.id === "connectModal") e.target.classList.remove("open"); });
+  document.getElementById("btnDoPwaInstall").addEventListener("click", async () => {
+    if (!deferredPwaPrompt) return;
+    deferredPwaPrompt.prompt();
+    await deferredPwaPrompt.userChoice;
+    deferredPwaPrompt = null;
+    document.getElementById("pwaInstallBox").style.display = "none";
+  });
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      wheelSurname.resize();
+      wheelGiven1.resize();
+      wheelGiven2.resize();
+    }, 120);
+  });
+
+  // 注册 PWA Service Worker（仅在 http/https 下）
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  applyTheme(state.theme);
+  applyMode(state.mode);
+  renderLists();
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
